@@ -1,9 +1,9 @@
-# AGENTS.md – Plinth hardware
+# AGENTS.md – plinth hardware
 
 Notes for AI coding agents (and humans) working in this repository. Read [README.md](README.md) first.
 
 ## What this is
-The 3D-printed enclosure of Plinth: a 250 mm wide base with a tilted 8.8″ bar display (front tilted back by 15°),
+The 3D-printed enclosure of plinth: a 250 mm wide base with a tilted 8.8″ bar display (front tilted back by 15°),
 a clear 5 mm acrylic sheet the record cover leans against, and room inside for a Raspberry Pi Zero 2 W, the display
 driver board, a USB sound card with two microphones, and two push buttons ("dots"). One USB-C cable at the back.
 Built with **CadQuery** (Python).

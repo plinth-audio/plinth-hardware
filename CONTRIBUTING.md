@@ -10,7 +10,7 @@ Thanks for helping! Bug reports, ideas, documentation fixes and code are all wel
 
 ## Contributor agreement
 
-Plinth is free for noncommercial use, and the author grants commercial licenses on request. To keep that possible,
+plinth is free for noncommercial use, and the author grants commercial licenses on request. To keep that possible,
 every contribution must be licensable under the same terms. By opening a pull request you agree that:
 
 - you wrote the contribution yourself, or have the right to submit it;

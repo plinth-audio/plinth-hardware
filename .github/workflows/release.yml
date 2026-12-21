@@ -46,7 +46,7 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME}"
           cat > notes.md <<NOTES
-          Ready-to-print files for the Plinth enclosure, built from \`cad/stand.py\` at this tag.
+          Ready-to-print files for the plinth enclosure, built from \`cad/stand.py\` at this tag.
 
           **Start here:** \`print_base_and_plate.3mf\` (base and bottom plate), \`print_installation_parts.3mf\`
           (clamps, ledge, pins, dots), \`print_edge_cap.3mf\` and \`print_feet.3mf\` (TPU grips best).
@@ -55,4 +55,4 @@ jobs:
 
           Build guide: https://plinth-audio.github.io/plinth/build/
           NOTES
-          gh release create "$tag" dist/* --title "Plinth hardware ${tag}" --notes-file notes.md
+          gh release create "$tag" dist/* --title "plinth hardware ${tag}" --notes-file notes.md

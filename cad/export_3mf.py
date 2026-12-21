@@ -114,7 +114,7 @@ def write(path: str, parts: list):
     files["3D/3dmodel.model"] = (
         f'<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" {NS}>\n'
         f'<metadata name="Application">{APP}</metadata>\n<metadata name="BambuStudio:3mfVersion">1</metadata>\n'
-        '<metadata name="Title">Plinth</metadata>\n'
+        '<metadata name="Title">plinth</metadata>\n'
         f'<resources>\n{chr(10).join(objs)}\n</resources>\n<build p:UUID="{_uuid(5, 0)}">{"".join(items)}</build>\n</model>\n')
     files["3D/_rels/3dmodel.model.rels"] = (
         '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'

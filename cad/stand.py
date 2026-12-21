@@ -1,4 +1,4 @@
-"""Plinth – housing for 3D printing (designed for a Bambu Lab X1C, any printer with a 256 mm bed works).
+"""plinth – housing for 3D printing (designed for a Bambu Lab X1C, any printer with a 256 mm bed works).
 
 The top is flat; the rounded stop at the front is a separate ledge held by pins, so the base is printed
 upside down on its top (chamber open towards the top, hardly any supports inside). The back is hollow

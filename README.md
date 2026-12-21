@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/plinth-audio/plinth/main/docs/assets/logo/logo-dark.svg">
-  <img src="https://raw.githubusercontent.com/plinth-audio/plinth/main/docs/assets/logo/logo-light.svg" alt="Plinth" width="200">
+  <img src="https://raw.githubusercontent.com/plinth-audio/plinth/main/docs/assets/logo/logo-light.svg" alt="plinth" width="200">
 </picture>
 
-# Plinth – hardware
+# plinth – hardware
 
-The enclosure of [Plinth](https://github.com/plinth-audio/plinth), a record stand with an 8.8″ bar display that
+The enclosure of [plinth](https://github.com/plinth-audio/plinth), a record stand with an 8.8″ bar display that
 reacts to the music in the room.
 
 [![Print files](https://img.shields.io/github/v/release/plinth-audio/plinth-hardware?sort=semver&label=print%20files)](https://github.com/plinth-audio/plinth-hardware/releases/latest)
