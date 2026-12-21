@@ -8,8 +8,9 @@
 The enclosure of [Plinth](https://github.com/plinth-audio/plinth), a record stand with an 8.8″ bar display that
 reacts to the music in the room.
 
-> **Status:** version 2 of the enclosure is printed, built and tested. Shopping list, dimension drawings and a
-> step-by-step build guide are in the [documentation](https://plinth-audio.github.io/plinth/build/).
+[![Print files](https://img.shields.io/github/v/release/plinth-audio/plinth-hardware?sort=semver&label=print%20files)](https://github.com/plinth-audio/plinth-hardware/releases/latest)
+[![Build guide](https://img.shields.io/badge/build%20guide-docs-informational)](https://plinth-audio.github.io/plinth/build/)
+[![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-blue)](LICENSE.txt)
 
 | Folder | What it is |
 |---|---|
@@ -17,7 +18,7 @@ reacts to the music in the room.
 | `cad/build.sh` | Rebuilds everything: STEP, STL and ready-to-print 3MF files for Bambu Studio, plus collision checks. |
 | `cad/components.py`, `cad/check.py` | Simple models of the electronics inside and the collision check against them. |
 
-The print files in `cad/out/`:
+The print files – attached to every [release](https://github.com/plinth-audio/plinth-hardware/releases/latest), or in `cad/out/` after building them yourself:
 
 | File | Contents |
 |---|---|
@@ -29,8 +30,8 @@ The print files in `cad/out/`:
 | `print_bottom_plate.3mf` | Bottom plate on its own |
 | `plinth.step` | The assembled stand for other CAD programs |
 
-Ready-to-print files will be attached to each [release](https://github.com/plinth-audio/plinth-hardware/releases),
-so you do not need to run any code to print a stand.
+You do not need to run any code to print a stand. A GitHub Action builds all files from `cad/stand.py` whenever a
+version tag (`v2.0.0` …) is pushed and attaches them to the release.
 
 ## Build the files yourself
 

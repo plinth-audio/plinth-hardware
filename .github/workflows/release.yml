@@ -1,0 +1,58 @@
+# Builds all print files from cad/stand.py and attaches them to a GitHub release.
+# Start it by pushing a tag:  git tag v2.0.0 && git push origin v2.0.0
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: cad/requirements.txt
+
+      - name: Install CadQuery
+        run: |
+          sudo apt-get update && sudo apt-get install -y libgl1
+          pip install -r cad/requirements.txt
+
+      - name: Build print files
+        run: cd cad && ./build.sh
+
+      - name: Pack
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          mkdir dist
+          cp cad/out/*.3mf cad/out/*.stl cad/out/*.step dist/
+          (cd cad/out && zip -q -r "../../dist/plinth-hardware-${tag}.zip" . -i '*.3mf' '*.stl' '*.step')
+          (cd dist && sha256sum * > SHA256SUMS)
+          ls -la dist
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          cat > notes.md <<NOTES
+          Ready-to-print files for the Plinth enclosure, built from \`cad/stand.py\` at this tag.
+
+          **Start here:** \`print_base_and_plate.3mf\` (base and bottom plate), \`print_installation_parts.3mf\`
+          (clamps, ledge, pins, dots), \`print_edge_cap.3mf\` and \`print_feet.3mf\` (TPU grips best).
+          Open them in Bambu Studio with *Open as project* to keep the print settings.
+          \`plinth-hardware-${tag}.zip\` contains every file, including STL parts and the STEP model.
+
+          Build guide: https://plinth-audio.github.io/plinth/build/
+          NOTES
+          gh release create "$tag" dist/* --title "Plinth hardware ${tag}" --notes-file notes.md

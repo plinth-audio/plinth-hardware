@@ -1,5 +1,5 @@
-cadquery>=2.4
-trimesh
-numpy
-lxml
-networkx
+cadquery==2.8.0
+trimesh==5.2.5
+numpy==2.5.5
+lxml==6.2.1
+networkx==3.7
