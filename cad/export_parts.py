@@ -1,0 +1,118 @@
+"""Orient small parts, display clamps and edge cap for printing and save them as Bambu 3MF files with stored
+print settings per part (after stand.py; format see export_3mf.py)."""
+import numpy as np
+import trimesh
+
+from export_3mf import BED, write
+
+# Small parts are tiny: print solid, no supports.
+SMALL = {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+}
+# The display clamp lies flat, no overhang.
+CLAMP = {
+    "wall_loops": "3",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "enable_support": "0",
+}
+# Edge cap: slot down, round side up. The roof of the slot (5.x mm) is bridged –
+# supports inside the slot could not be removed, so they are off.
+CAP = dict(CLAMP)
+
+
+# Feet in TPU (non-slip, damping): disc on the bed, peg up, no supports
+TPU = dict(CLAMP, wall_loops="4", sparse_infill_density="30%")
+
+
+def load(name, fn=None):
+    m = trimesh.load(f"out/{name}.stl")
+    m.merge_vertices(digits_vertex=3)
+    return fn(m) if fn else m
+
+
+def dot_flange_down(m):
+    v = m.vertices; lo = v[:, 0].min()
+    wide_low = np.ptp(v[np.abs(v[:, 0] - lo) < 0.01][:, 1]) > 10
+    m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2 * (-1 if wide_low else 1), [0, 1, 0]))
+    return m
+
+
+def row(parts, gap=8.0):
+    """Parts side by side, the row centered on the bed, everything at z = 0."""
+    width = sum(m.extents[0] for _, m, _ in parts) + gap * (len(parts) - 1)
+    x = (BED - width) / 2
+    out = []
+    for name, m, settings in parts:
+        m = m.copy()
+        lo, hi = m.bounds
+        m.apply_translation([x - lo[0], BED / 2 - (lo[1] + hi[1]) / 2, -lo[2]])
+        assert m.bounds[1][0] <= BED and m.bounds[0][0] >= 0, f"{name} does not fit on the bed"
+        out.append((name, m, settings))
+        x += m.extents[0] + gap
+    return out
+
+
+def shift_y(parts, dy):
+    for _, m, _ in parts:
+        m.apply_translation([0, dy, 0])
+    return parts
+
+
+# Installation parts (wood PLA) on one plate: 2 display clamps (top/bottom identical), ledge, 3 pins (+1 spare), 2 dots
+_clamps = shift_y(row([("Display clamp bottom", load("display_clamp_print"), CLAMP)]), 52) + \
+    shift_y(row([("Display clamp top", load("display_clamp_print"), CLAMP)]), 30)   # same shape
+_ledge = shift_y(row([("Ledge", load("ledge"), CLAMP)]), 5)
+_small = shift_y(row([(f"Pin {i + 1}", load("pin"), SMALL) for i in range(4)]
+                     + [("Dot power", load("dot", dot_flange_down), SMALL),
+                        ("Dot mic", load("dot", dot_flange_down), SMALL)], gap=12), -20)
+write("out/print_installation_parts.3mf", _clamps + _ledge + _small)
+_all = trimesh.util.concatenate([m for _, m, _ in _clamps + _ledge + _small])
+print("Installation parts:", np.round(_all.bounds, 1).tolist())
+write("out/print_feet.3mf", row([(f"Foot {i + 1}", load("foot"), TPU) for i in range(4)], gap=10))
+write("out/print_edge_cap.3mf", row([("Edge cap", load("edge_cap_250mm"), CAP)]))
+print("Installation parts, feet, edge cap exported as 3MF")
+
+
+
+# All parts except the base on one plate (wood PLA): bottom plate in front (behind the exclusion zone), behind it
+# edge cap, 2 display clamps, ledge, pins, dots and feet (here in PLA, solid; TPU feet: print_feet.3mf).
+from export_3mf import EXCLUDE_Y, PLATE_SETTINGS, place
+FOOT_PLA = SMALL
+
+
+def at_y(parts, y0):
+    """Move a row so that its front edge is at y0; returns its back edge."""
+    lo = min(m.bounds[0][1] for _, m, _ in parts)
+    for _, m, _ in parts:
+        m.apply_translation([0, y0 - lo, 0])
+    return max(m.bounds[1][1] for _, m, _ in parts)
+
+
+_plate = load("bottom_plate_print")
+_rows = [[("Bottom plate", place(_plate, BED / 2, 0), PLATE_SETTINGS)],
+         row([("Edge cap", load("edge_cap_250mm"), CAP)]),
+         row([("Display clamp bottom", load("display_clamp_print"), CLAMP)]),
+         row([("Display clamp top", load("display_clamp_print"), CLAMP)]),
+         row([("Ledge", load("ledge"), CLAMP)]),
+         row([(f"Pin {i + 1}", load("pin"), SMALL) for i in range(4)]
+             + [("Dot power", load("dot", dot_flange_down), SMALL),
+                ("Dot mic", load("dot", dot_flange_down), SMALL)]
+             + [(f"Foot {i + 1}", load("foot"), FOOT_PLA) for i in range(4)], gap=12)]
+_y = EXCLUDE_Y + 0.5
+_all_rows = []
+for r in _rows:
+    _y = at_y(r, _y) + 7.0
+    _all_rows += r
+for name, m, _ in _all_rows:
+    lo, hi = m.bounds
+    assert lo[0] >= 0 and hi[0] <= BED and lo[1] >= 0 and hi[1] <= BED, f"{name} does not fit on the bed"
+write("out/print_all_parts.3mf", _all_rows)
+print("All parts except the base:", np.round(trimesh.util.concatenate([m for _, m, _ in _all_rows]).bounds, 1).tolist())

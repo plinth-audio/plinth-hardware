@@ -1,0 +1,938 @@
+[
+ {
+  "id": "thumb_dot",
+  "show": [
+   "dot_r"
+  ],
+  "view": [
+   90,
+   20
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_ky",
+  "show": [
+   "ky_r"
+  ],
+  "view": [
+   70,
+   30
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_display",
+  "show": [
+   "display"
+  ],
+  "view": [
+   30,
+   30
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_clamp",
+  "show": [
+   "clamp_bottom"
+  ],
+  "view": [
+   30,
+   40
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_sound",
+  "show": [
+   "sound",
+   "otg"
+  ],
+  "view": [
+   30,
+   40
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_usb",
+  "show": [
+   "usb_socket"
+  ],
+  "view": [
+   200,
+   25
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_pi",
+  "show": [
+   "pi"
+  ],
+  "view": [
+   20,
+   50
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_driver",
+  "show": [
+   "driver"
+  ],
+  "view": [
+   20,
+   50
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_foot",
+  "show": [
+   "foot0"
+  ],
+  "view": [
+   20,
+   30
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1,
+  "flip_x": 180
+ },
+ {
+  "id": "thumb_ledge",
+  "show": [
+   "ledge"
+  ],
+  "view": [
+   20,
+   30
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_pin",
+  "show": [
+   "pin0"
+  ],
+  "view": [
+   20,
+   20
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_acrylic",
+  "show": [
+   "acrylic"
+  ],
+  "view": [
+   30,
+   20
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_cap",
+  "show": [
+   "cap"
+  ],
+  "view": [
+   30,
+   30
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_base",
+  "show": [
+   "base"
+  ],
+  "view": [
+   35,
+   26
+  ],
+  "res": [
+   1100,
+   1100
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_plate",
+  "show": [
+   "plate"
+  ],
+  "view": [
+   20,
+   50
+  ],
+  "res": [
+   1100,
+   1100
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_m2",
+  "show": [],
+  "view": [
+   0,
+   20
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1,
+  "screw_thumb": [
+   "M2",
+   6
+  ]
+ },
+ {
+  "id": "thumb_m25",
+  "show": [],
+  "view": [
+   0,
+   20
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1,
+  "screw_thumb": [
+   "M2.5",
+   8
+  ]
+ },
+ {
+  "id": "thumb_m3",
+  "show": [],
+  "view": [
+   0,
+   20
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1,
+  "screw_thumb": [
+   "M3",
+   12
+  ]
+ },
+ {
+  "id": "ribs",
+  "number": 1,
+  "show": [
+   "base",
+   "ribs"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "move": {
+   "ribs": [
+    0,
+    30,
+    -90
+   ]
+  },
+  "reverse": true
+ },
+ {
+  "id": "buttons",
+  "number": 2,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "move": {
+   "dot_r": [
+    -45,
+    0,
+    0
+   ],
+   "dot_l": [
+    45,
+    0,
+    0
+   ],
+   "ky_r": [
+    0,
+    0,
+    -75
+   ],
+   "ky_l": [
+    0,
+    0,
+    -75
+   ]
+  },
+  "parts": [
+   [
+    "thumb_dot",
+    "2\u00d7"
+   ],
+   [
+    "thumb_ky",
+    "2\u00d7 KY-004"
+   ]
+  ]
+ },
+ {
+  "id": "display",
+  "number": 3,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "display"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "move": {
+   "display": [
+    0,
+    20,
+    -110
+   ]
+  },
+  "parts": [
+   [
+    "thumb_display",
+    "1\u00d7"
+   ]
+  ]
+ },
+ {
+  "id": "clamps",
+  "number": 4,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "display",
+   "clamp_bottom",
+   "clamp_top"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "move": {
+   "clamp_bottom": [
+    0,
+    28.97777478867205,
+    -7.764571353075622
+   ],
+   "clamp_top": [
+    0,
+    28.97777478867205,
+    -7.764571353075622
+   ]
+  },
+  "screws": [
+   {
+    "group": "clamp_bottom",
+    "explode": 28
+   },
+   {
+    "group": "clamp_top",
+    "explode": 28
+   }
+  ],
+  "parts": [
+   [
+    "thumb_clamp",
+    "2\u00d7"
+   ],
+   [
+    "thumb_m25",
+    "6\u00d7 M2.5"
+   ]
+  ]
+ },
+ {
+  "id": "soundcard",
+  "number": 5,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "display",
+   "clamp_bottom",
+   "clamp_top",
+   "sound",
+   "otg"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "move": {
+   "sound": [
+    45,
+    0,
+    -70
+   ],
+   "otg": [
+    45,
+    0,
+    -70
+   ]
+  },
+  "arrows": {
+   "sound": 1
+  },
+  "screws": [
+   {
+    "group": "clamp_bottom"
+   },
+   {
+    "group": "clamp_top"
+   }
+  ],
+  "parts": [
+   [
+    "thumb_sound",
+    "1\u00d7"
+   ]
+  ]
+ },
+ {
+  "id": "usb",
+  "number": 6,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "display",
+   "clamp_bottom",
+   "clamp_top",
+   "sound",
+   "otg",
+   "usb_socket"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "move": {
+   "usb_socket": [
+    0,
+    -35,
+    -40
+   ]
+  },
+  "screws": [
+   {
+    "group": "clamp_bottom"
+   },
+   {
+    "group": "clamp_top"
+   },
+   {
+    "group": "usb_socket",
+    "explode": 22
+   }
+  ],
+  "parts": [
+   [
+    "thumb_usb",
+    "1\u00d7"
+   ]
+  ]
+ },
+ {
+  "id": "boards",
+  "number": 7,
+  "show": [
+   "plate",
+   "pi",
+   "driver"
+  ],
+  "view": [
+   25,
+   50
+  ],
+  "move": {
+   "pi": [
+    0,
+    0,
+    35
+   ],
+   "driver": [
+    0,
+    0,
+    35
+   ]
+  },
+  "screws": [
+   {
+    "group": "pi",
+    "explode": 18
+   },
+   {
+    "group": "driver",
+    "explode": 18
+   }
+  ],
+  "parts": [
+   [
+    "thumb_pi",
+    "1\u00d7"
+   ],
+   [
+    "thumb_driver",
+    "1\u00d7"
+   ],
+   [
+    "thumb_m2",
+    "4\u00d7 M2"
+   ],
+   [
+    "thumb_m25",
+    "4\u00d7 M2.5"
+   ]
+  ]
+ },
+ {
+  "id": "close",
+  "number": 9,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "display",
+   "clamp_bottom",
+   "clamp_top",
+   "sound",
+   "otg",
+   "usb_socket",
+   "plate",
+   "pi",
+   "driver"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "move": {
+   "plate": [
+    0,
+    0,
+    -70
+   ],
+   "pi": [
+    0,
+    0,
+    -70
+   ],
+   "driver": [
+    0,
+    0,
+    -70
+   ]
+  },
+  "arrows": {
+   "plate": 1
+  },
+  "screws": [
+   {
+    "group": "clamp_bottom"
+   },
+   {
+    "group": "clamp_top"
+   },
+   {
+    "group": "usb_socket"
+   },
+   {
+    "group": "pi"
+   },
+   {
+    "group": "driver"
+   },
+   {
+    "group": "plate",
+    "explode": 30
+   }
+  ],
+  "parts": [
+   [
+    "thumb_m3",
+    "4\u00d7 M3"
+   ]
+  ]
+ },
+ {
+  "id": "feet",
+  "number": 10,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "display",
+   "clamp_bottom",
+   "clamp_top",
+   "sound",
+   "otg",
+   "usb_socket",
+   "plate",
+   "pi",
+   "driver",
+   "foot0",
+   "foot1",
+   "foot2",
+   "foot3"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "screws": [
+   {
+    "group": "clamp_bottom"
+   },
+   {
+    "group": "clamp_top"
+   },
+   {
+    "group": "usb_socket"
+   },
+   {
+    "group": "pi"
+   },
+   {
+    "group": "driver"
+   },
+   {
+    "group": "plate"
+   }
+  ],
+  "move": {
+   "foot0": [
+    0,
+    0,
+    -35
+   ],
+   "foot1": [
+    0,
+    0,
+    -35
+   ],
+   "foot2": [
+    0,
+    0,
+    -35
+   ],
+   "foot3": [
+    0,
+    0,
+    -35
+   ]
+  },
+  "parts": [
+   [
+    "thumb_foot",
+    "4\u00d7"
+   ]
+  ]
+ },
+ {
+  "id": "ledge",
+  "number": 11,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "display",
+   "clamp_bottom",
+   "clamp_top",
+   "sound",
+   "otg",
+   "usb_socket",
+   "plate",
+   "pi",
+   "driver",
+   "foot0",
+   "foot1",
+   "foot2",
+   "foot3",
+   "ledge",
+   "pin0",
+   "pin1",
+   "pin2"
+  ],
+  "view": [
+   35,
+   26
+  ],
+  "turn": true,
+  "screws": [
+   {
+    "group": "clamp_bottom"
+   },
+   {
+    "group": "clamp_top"
+   },
+   {
+    "group": "pi"
+   },
+   {
+    "group": "driver"
+   },
+   {
+    "group": "plate"
+   }
+  ],
+  "move": {
+   "ledge": [
+    0,
+    0,
+    45
+   ],
+   "pin0": [
+    0,
+    0,
+    22
+   ],
+   "pin1": [
+    0,
+    0,
+    22
+   ],
+   "pin2": [
+    0,
+    0,
+    22
+   ]
+  },
+  "arrows": {
+   "ledge": 1
+  },
+  "parts": [
+   [
+    "thumb_ledge",
+    "1\u00d7"
+   ],
+   [
+    "thumb_pin",
+    "3\u00d7"
+   ]
+  ]
+ },
+ {
+  "id": "acrylic",
+  "number": 12,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "display",
+   "clamp_bottom",
+   "clamp_top",
+   "sound",
+   "otg",
+   "usb_socket",
+   "plate",
+   "pi",
+   "driver",
+   "foot0",
+   "foot1",
+   "foot2",
+   "foot3",
+   "ledge",
+   "pin0",
+   "pin1",
+   "pin2",
+   "acrylic",
+   "cap"
+  ],
+  "view": [
+   35,
+   26
+  ],
+  "move": {
+   "acrylic": [
+    0,
+    0,
+    110
+   ],
+   "cap": [
+    0,
+    0,
+    190
+   ]
+  },
+  "parts": [
+   [
+    "thumb_acrylic",
+    "1\u00d7"
+   ],
+   [
+    "thumb_cap",
+    "1\u00d7"
+   ]
+  ]
+ },
+ {
+  "id": "done",
+  "number": 13,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "display",
+   "clamp_bottom",
+   "clamp_top",
+   "sound",
+   "otg",
+   "usb_socket",
+   "plate",
+   "pi",
+   "driver",
+   "foot0",
+   "foot1",
+   "foot2",
+   "foot3",
+   "ledge",
+   "pin0",
+   "pin1",
+   "pin2",
+   "acrylic",
+   "cap"
+  ],
+  "view": [
+   35,
+   26
+  ],
+  "boxes": [
+   {
+    "center": [
+     0,
+     61.245654332956725,
+     244.90106992271822
+    ],
+    "size": [
+     314,
+     3,
+     314
+    ],
+    "rot_x": -8.847752043777412,
+    "color": "part"
+   }
+  ]
+ }
+]

@@ -1,0 +1,64 @@
+"""Inner parts as simple bodies (world coordinates, 15°), used by check.py and the preview."""
+import sys, json, base64
+import numpy as np, trimesh
+import cadquery as cq
+sys.argv = ["x"]
+import stand as S
+
+TILT = 15.0
+g = S.tilt_geom(TILT)
+tf = lambda s: S.tilt_front(s, g)
+box, cyl_x, cyl_z = S.box, S.cyl_x, S.cyl_z
+
+items = []   # (group, color, solid)
+def add(grp, color, solid):
+    items.append((grp, color, solid))
+
+# --- in the base ---
+pt = S.DISP_Z + S.POCKET_H / 2
+d_top = pt - 0.2
+add("s", 0x1b1b1d, tf(box(S.DISP_X - S.DISP_W / 2, S.DISP_X + S.DISP_W / 2, 2.3, S.BEZEL_T + S.DISP_T, d_top - S.DISP_H, d_top)))
+if S.DISP_ROT180:
+    d_bot = d_top - S.DISP_H
+    add("s", 0xd08a2a, tf(box(S.DISP_X - S.DISP_W / 2 + 0.5, S.DISP_X - S.DISP_W / 2 + 29.8, 7.0, 8.5, d_bot + 16, d_bot + 53)))   # flex board, bottom left
+else:
+    add("s", 0xd08a2a, tf(box(S.DISP_X + S.DISP_W / 2 - 29.8, S.DISP_X + S.DISP_W / 2 - 0.5, 7.0, 8.5, pt - 53, pt - 16)))       # flex board
+add("s", 0x3a3a3c, tf(S.make_display_clamp(TILT)))                                                # display clamp
+add("s", 0x3a3a3c, tf(S.make_display_clamp(TILT, top=True)))                                      # display clamp, top
+# Dot buttons + KY-004: power on the right, mic on the left (mirrored)
+xo, xi = S.W / 2, S.CH_W / 2
+yc, z = g["btn_y"], S.BTN_Z
+xpt = xi + 0.15 - S.KY_TACT_H
+z_top = z + S.KY_BTN_FROM_END
+for sx in (1, -1):
+    parts = [(0xf2f2f2, cyl_x(S.DOT_D / 2, yc, z, xo - 5.6, xo - 0.3)),
+             (0xf2f2f2, cyl_x(S.DOT_FLANGE_D / 2, yc, z, xi, xi + S.DOT_FLANGE_T)),
+             (0x1d4fa8, box(xpt - S.KY_T, xpt, yc - S.KY_W / 2, yc + S.KY_W / 2, z_top - S.KY_L, z_top)),
+             (0x111111, box(xpt, xi + 0.1, yc - 3, yc + 3, z - 3, z + 3))]
+    for c, p_ in parts:
+        add("s", c, p_ if sx > 0 else p_.mirror("YZ"))
+# USB-C panel socket
+dd = g["d"]
+yf = dd - S.USB_WALL
+add("s", 0x8a8f96, box(-S.USBF_W / 2, S.USBF_W / 2, yf - S.USBF_T, yf, S.USB_Z - S.USBF_H / 2, S.USB_Z + S.USBF_H / 2))
+add("s", 0x2b2b2b, box(-10.5, 10.5, yf - S.USBF_T - 7, yf - S.USBF_T, S.USB_Z - 5.25, S.USB_Z + 5.25))
+# Sound card under the ceiling
+y1 = g["ch_y1"] - 0.3; y0 = y1 - S.SC_W
+zt = S.SC_PCB_TOP; zb = zt - S.SC_PCB
+x0 = S.SC_X_END; xm0 = x0 + S.SC_TAB_L; xm1 = xm0 + S.SC_L; ycs = (y0 + y1) / 2
+add("s", 0x1d4fa8, box(xm0, xm1, y0, y1, zb, zt).union(box(x0, xm0, ycs - 6.25, ycs + 6.25, zb, zt)))
+add("s", 0xc8c8c8, box(xm0 + 4.8, xm0 + 7.6, y0 + 1.0, y0 + 4.4, zt, zt + 1.0).union(box(xm0 + 4.8, xm0 + 7.6, y1 - 4.4, y1 - 1.0, zt, zt + 1.0)))
+add("s", 0xb8bcc2, box(xm1 - 2, xm1 + 12.9, ycs - 6.05, ycs + 6.05, zt - 0.6, zt + 3.9))
+add("s", 0x151515, box(xm1 + 10, x0 + S.SC_RUN, ycs - 8.5, ycs + 8.5, zt + 1.4 - 5.5, zt + 1.4 + 5.5))
+
+# --- on the bottom plate ---
+zy = g["zero_y"]; zp = S.PLATE_T + S.STANDOFF_H
+add("p", 0x1f7a3a, box(S.ZERO_X - 32.5, S.ZERO_X + 32.5, zy - 15, zy + 15, zp, zp + 1.4))
+add("p", 0x111111, box(S.ZERO_X - 25.5, S.ZERO_X + 25.5, zy - 14, zy - 9, zp + 1.4, zp + 9.9))    # pin header at the front
+add("p", 0xb8bcc2, box(S.ZERO_X - 26, S.ZERO_X + 26, zy + 11, zy + 15.5, zp + 1.4, zp + 4.4))     # sockets at the back (SD right: power, USB, mini HDMI)
+# Driver board rotated by 180°: HDMI/USB-C on the right (towards the Pi), FFC socket on the left (towards the display)
+add("p", 0x1f7a3a, box(S.DRV_X - S.DRV_W / 2, S.DRV_X + S.DRV_W / 2, S.DRV_Y - S.DRV_D / 2, S.DRV_Y + S.DRV_D / 2, zp, zp + 1.6))
+add("p", 0xb8bcc2, box(S.DRV_X + 20, S.DRV_X + 29, S.DRV_Y + 2, S.DRV_Y + 14, zp + 1.6, zp + 4.6).union(
+                   box(S.DRV_X + 20, S.DRV_X + 29, S.DRV_Y - 16, S.DRV_Y - 6, zp + 1.6, zp + 4.6)))   # HDMI, USB-C
+add("p", 0x2a2a2a, box(S.DRV_X - 26, S.DRV_X - 22, S.DRV_Y - 14, S.DRV_Y + 14, zp + 1.6, zp + 4.0))   # FFC socket
+
