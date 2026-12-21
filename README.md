@@ -3,8 +3,8 @@
 The enclosure of [Plinth](https://github.com/plinth-audio/plinth), a record stand with an 8.8″ bar display that
 reacts to the music in the room.
 
-> **Status:** work in progress. Version 2 of the enclosure has been printed and is being tested. Shopping list,
-> drawings and a step-by-step build guide are being written.
+> **Status:** version 2 of the enclosure is printed, built and tested. Shopping list, dimension drawings and a
+> step-by-step build guide are in the [documentation](https://plinth-audio.github.io/plinth/build/).
 
 | Folder | What it is |
 |---|---|
