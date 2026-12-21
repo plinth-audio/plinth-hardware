@@ -28,6 +28,7 @@ cover = {"center": [0, y0 + math.sin(a) * 157 + math.cos(a) * 1.5, H + math.cos(
 
 def T(id, show, view=(30, 30), res2=None, **k):
     return dict(id="thumb_" + id, show=show, view=list(view), res=res2 or [500, 500], line=3.2, zoom=1.1, **k)
+usb, us = ["usb_socket"], [{"group": "usb_socket"}]
 steps = [
     T("dot", ["dot_r"], (90, 20)), T("ky", ["ky_r"], (70, 30)), T("display", ["display"]),
     T("clamp", ["clamp_bottom"], (30, 40)), T("sound", ["sound", "otg"], (30, 40)), T("usb", ["usb_socket"], (200, 25)),
@@ -41,18 +42,18 @@ steps = [
     dict(id="buttons", number=2, show=inner, flip_x=180, view=V_IN,
          move={"dot_r": [-45, 0, 0], "dot_l": [45, 0, 0], "ky_r": [0, 0, -75], "ky_l": [0, 0, -75]},
          parts=[["thumb_dot", "2×"], ["thumb_ky", "2× KY-004"]]),
-    dict(id="display", number=3, show=inner + ["display"], flip_x=180, view=V_IN,
-         move={"display": [0, 20, -110]}, parts=[["thumb_display", "1×"]]),
-    dict(id="clamps", number=4, show=inner + disp, flip_x=180, view=V_IN,
-         move={"clamp_bottom": rot([0, 30, 0]), "clamp_top": rot([0, 30, 0])},
-         screws=[{"group": "clamp_bottom", "explode": 28}, {"group": "clamp_top", "explode": 28}],
-         parts=[["thumb_clamp", "2×"], ["thumb_m25", "6× M2.5"]]),
-    dict(id="soundcard", number=5, show=inner + disp + ["sound", "otg"], flip_x=180, view=V_IN,
-         move={"sound": [45, 0, -70], "otg": [45, 0, -70]}, arrows={"sound": 1}, screws=cs,
-         parts=[["thumb_sound", "1×"]]),
-    dict(id="usb", number=6, show=inner + disp + ["sound", "otg", "usb_socket"], flip_x=180, view=V_IN,
-         move={"usb_socket": [0, -35, -40]}, screws=cs + [{"group": "usb_socket", "explode": 22}],
+    dict(id="usb", number=3, show=inner + ["usb_socket"], flip_x=180, view=V_IN,
+         move={"usb_socket": [0, -35, -40]}, screws=[{"group": "usb_socket", "explode": 22}],
          parts=[["thumb_usb", "1×"]]),
+    dict(id="display", number=4, show=inner + usb + ["display"], flip_x=180, view=V_IN, screws=us,
+         move={"display": [0, 20, -110]}, parts=[["thumb_display", "1×"]]),
+    dict(id="clamps", number=5, show=inner + usb + disp, flip_x=180, view=V_IN,
+         move={"clamp_bottom": rot([0, 30, 0]), "clamp_top": rot([0, 30, 0])},
+         screws=us + [{"group": "clamp_bottom", "explode": 28}, {"group": "clamp_top", "explode": 28}],
+         parts=[["thumb_clamp", "2×"], ["thumb_m25", "6× M2.5"]]),
+    dict(id="soundcard", number=6, show=inner + usb + disp + ["sound", "otg"], flip_x=180, view=V_IN,
+         move={"sound": [45, 0, -70], "otg": [45, 0, -70]}, arrows={"sound": 1}, screws=cs + us,
+         parts=[["thumb_sound", "1×"]]),
     dict(id="boards", number=7, show=board, view=V_PLATE,
          move={"pi": [0, 0, 35], "driver": [0, 0, 35]},
          screws=[{"group": "pi", "explode": 18}, {"group": "driver", "explode": 18}],

@@ -365,7 +365,7 @@
   ]
  },
  {
-  "id": "display",
+  "id": "usb",
   "number": 3,
   "show": [
    "base",
@@ -373,12 +373,54 @@
    "dot_l",
    "ky_r",
    "ky_l",
+   "usb_socket"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "move": {
+   "usb_socket": [
+    0,
+    -35,
+    -40
+   ]
+  },
+  "screws": [
+   {
+    "group": "usb_socket",
+    "explode": 22
+   }
+  ],
+  "parts": [
+   [
+    "thumb_usb",
+    "1\u00d7"
+   ]
+  ]
+ },
+ {
+  "id": "display",
+  "number": 4,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "usb_socket",
    "display"
   ],
   "flip_x": 180,
   "view": [
    200,
    55
+  ],
+  "screws": [
+   {
+    "group": "usb_socket"
+   }
   ],
   "move": {
    "display": [
@@ -396,13 +438,14 @@
  },
  {
   "id": "clamps",
-  "number": 4,
+  "number": 5,
   "show": [
    "base",
    "dot_r",
    "dot_l",
    "ky_r",
    "ky_l",
+   "usb_socket",
    "display",
    "clamp_bottom",
    "clamp_top"
@@ -426,6 +469,9 @@
   },
   "screws": [
    {
+    "group": "usb_socket"
+   },
+   {
     "group": "clamp_bottom",
     "explode": 28
    },
@@ -447,13 +493,14 @@
  },
  {
   "id": "soundcard",
-  "number": 5,
+  "number": 6,
   "show": [
    "base",
    "dot_r",
    "dot_l",
    "ky_r",
    "ky_l",
+   "usb_socket",
    "display",
    "clamp_bottom",
    "clamp_top",
@@ -486,58 +533,14 @@
    },
    {
     "group": "clamp_top"
+   },
+   {
+    "group": "usb_socket"
    }
   ],
   "parts": [
    [
     "thumb_sound",
-    "1\u00d7"
-   ]
-  ]
- },
- {
-  "id": "usb",
-  "number": 6,
-  "show": [
-   "base",
-   "dot_r",
-   "dot_l",
-   "ky_r",
-   "ky_l",
-   "display",
-   "clamp_bottom",
-   "clamp_top",
-   "sound",
-   "otg",
-   "usb_socket"
-  ],
-  "flip_x": 180,
-  "view": [
-   200,
-   55
-  ],
-  "move": {
-   "usb_socket": [
-    0,
-    -35,
-    -40
-   ]
-  },
-  "screws": [
-   {
-    "group": "clamp_bottom"
-   },
-   {
-    "group": "clamp_top"
-   },
-   {
-    "group": "usb_socket",
-    "explode": 22
-   }
-  ],
-  "parts": [
-   [
-    "thumb_usb",
     "1\u00d7"
    ]
   ]
