@@ -67,6 +67,7 @@ WIN_Z = DISP_Z + _sg * (DISP_BB - DISP_BT) / 2
 # ceiling and the window edge a 221 mm long bridge. Slicer supports grew out through the window (strings on the
 # frame), a blocker in front did not help. Ribs inside the pocket, break them out after printing.
 RIB_N, RIB_SPAN, RIB_T, RIB_NECK = 8, 210.0, 1.2, 0.5
+RIB_NOSE = 0.3                    # the rib reaches this far in front of the chamfer's inner edge
 BEZEL_T = 2.0                     # wall thickness in front of the display
 WIN_CHAMFER = 1.0
 POCKET_W, POCKET_H, POCKET_T = DISP_W + 0.8, DISP_H + 0.6, DISP_T + 0.3   # pocket: the display back is flush with the
@@ -400,15 +401,23 @@ def power_dot_mount(b, g, side=1):
 
 def print_ribs(g):
     """Break-off ribs in the display pocket (front coordinates, tilted). Thickness RIB_T, only RIB_NECK thin at
-    every attachment point (step below, pocket top, frame in front), so that they break off cleanly."""
+    every attachment point (step below, pocket top, frame in front, window edge), so that they break off cleanly."""
     pb, pt = DISP_Z - POCKET_H / 2, DISP_Z + POCKET_H / 2
     y0, y1 = BEZEL_T, BEZEL_T + POCKET_T - 0.2
+    # Nose: reaches forward under the lower window edge, whose first strand (at the chamfer, printed first because
+    # of the tilt) would otherwise hang in the air over the full width. Steep enough to print without support.
+    zw = WIN_Z - WIN_H / 2
+    yf = WIN_CHAMFER - RIB_NOSE
+    yb = y0 + 0.8
     r = None
     for i in range(RIB_N):
         x = DISP_X - RIB_SPAN / 2 + i * RIB_SPAN / (RIB_N - 1)
         body = box(x - RIB_T / 2, x + RIB_T / 2, y0 + 0.6, y1, pb + 0.6, pt - 0.6)
         neck = box(x - RIB_NECK / 2, x + RIB_NECK / 2, y0 - 0.01, y1, pb - 0.01, pt + 0.01)
-        rib = body.union(neck)
+        nose = (cq.Workplane("YZ").workplane(offset=x - RIB_T / 2)
+                .polyline([(yf, zw + 0.6), (yb, zw + 0.6), (yb, zw + 1.6 + 2 * (yb - yf)), (yf, zw + 1.6)]).close().extrude(RIB_T))
+        tip = box(x - RIB_NECK / 2, x + RIB_NECK / 2, yf, y0 + 0.01, zw - 0.01, zw + 0.7)
+        rib = body.union(neck).union(nose).union(tip)
         r = rib if r is None else r.union(rib)
     return tilt_front(r, g)
 
@@ -618,6 +627,9 @@ if __name__ == "__main__":
     # display sticks out at the cut. Fits next to the complete carrier on one bed.
     test_p = body_p.intersect(box(TEST_X0, W, -200, 200, -200, 200))
     cq.exporters.export(test_p, f"{out}/test_base_print.stl", tolerance=0.05, angularTolerance=0.1)
+    # Small test print of the lower window edge (right end, three ribs) on a thin plate
+    rim = body.union(print_ribs(g_)).intersect(box(TEST_X0, W, -5, 30, 5, 42)).union(box(TEST_X0, W / 2 - 1, 6, 30, 41.2, 42))
+    cq.exporters.export(rim.rotate((0, 0, 0), (1, 0, 0), 180), f"{out}/test_rim_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(body_p, f"{out}/base_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(plate_p, f"{out}/bottom_plate_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(body, f"{out}/base.stl", tolerance=0.05, angularTolerance=0.1)
