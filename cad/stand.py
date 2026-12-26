@@ -538,7 +538,12 @@ def vent_and_fan(b, g):
         x = i * OUT_PITCH
         if any(abs(x - r) < BACK_RIB_T / 2 + OUT_W / 2 + 0.8 for r in RIB_X):
             continue
-        b = b.cut(box(x - OUT_W / 2, x + OUT_W / 2, g["back_in"] - 1, g["d"] + 1, OUT_Z0, OUT_Z1).edges("|Y").fillet(OUT_W / 2 - 0.05))
+        # pointed ends: the strips between the slots grow together gradually. Round ends all closed in one layer with
+        # small bridges (slow layer) and left a line across the back wall that could be felt.
+        w, t = OUT_W / 2, OUT_W / 2 * 1.2
+        b = b.cut(cq.Workplane("XZ").workplane(offset=-(g["d"] + 1))
+                  .polyline([(x, OUT_Z0), (x + w, OUT_Z0 + t), (x + w, OUT_Z1 - t), (x, OUT_Z1), (x - w, OUT_Z1 - t), (x - w, OUT_Z0 + t)])
+                  .close().extrude(BACK_WALL + 2))
     y, z = fan_y(g) + FAN_HOLES / 2, FAN_Z + FAN_T
     for sx in (-1, 1):
         x = FAN_X + sx * FAN_HOLES / 2
@@ -630,6 +635,9 @@ if __name__ == "__main__":
     # Small test print of the lower window edge (right end, three ribs) on a thin plate
     rim = body.union(print_ribs(g_)).intersect(box(TEST_X0, W, -5, 30, 5, 42)).union(box(TEST_X0, W / 2 - 1, 6, 30, 41.2, 42))
     cq.exporters.export(rim.rotate((0, 0, 0), (1, 0, 0), 180), f"{out}/test_rim_print.stl", tolerance=0.05, angularTolerance=0.1)
+    # … and of the outlet slots in the back wall
+    vent = body_p.intersect(box(TEST_X0, 78, -g_["d"] - 1, -g_["back_in"] + 9, -91, -52))
+    cq.exporters.export(vent, f"{out}/test_vent_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(body_p, f"{out}/base_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(plate_p, f"{out}/bottom_plate_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(body, f"{out}/base.stl", tolerance=0.05, angularTolerance=0.1)
