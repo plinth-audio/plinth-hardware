@@ -3,6 +3,10 @@
 The top is flat; the rounded stop at the front is a separate ledge held by pins, so the base is printed
 upside down on its top (chamber open towards the top, hardly any supports inside). The back is hollow
 (room for cables, heat, less material); the bottom plate reaches under the back wall, push-in feet below.
+Version 3: a carrier behind the display holds it in the front and carries all boards (display driver board and
+a Raspberry Pi in either format). It is assembled on the table, slides in from below, hooks in under the ceiling
+and is fixed with screws at the bottom only. The bottom plate is just a lid. Air enters through the bottom plate
+and leaves through slots at the top of the back wall; a 60 mm fan is optional.
 Two dot buttons on the sides: power on the right, microphone on/off on the left.
 
 Coordinates: X = width (centered), Y = depth (front at y=0, back at y=D), Z = height.
@@ -59,16 +63,14 @@ _sg = -1 if DISP_ROT180 else 1
 DISP_X = -_sg * (DISP_BL - DISP_BR) / 2            # = -2.35: display to the left (seen from the front)
 WIN_X = DISP_X + _sg * (DISP_BL - DISP_BR) / 2     # = 0: window centered
 WIN_Z = DISP_Z + _sg * (DISP_BB - DISP_BT) / 2
-CLAMP_L, CLAMP_SCREW_X = 200.0, (-70.0, 0.0, 70.0) # display clamps at the top and bottom
-CLAMP_LIP = 2.3                                    # how far the lip reaches behind the display edge
-CLAMP_FLANGE = 9.0                                 # flange on the chamber wall (height)
 # Break-off ribs (print part only): printed upside down, the step under the display is a free 233 × 7 mm
 # ceiling and the window edge a 221 mm long bridge. Slicer supports grew out through the window (strings on the
 # frame), a blocker in front did not help. Ribs inside the pocket, break them out after printing.
 RIB_N, RIB_SPAN, RIB_T, RIB_NECK = 8, 210.0, 1.2, 0.5
 BEZEL_T = 2.0                     # wall thickness in front of the display
 WIN_CHAMFER = 1.0
-POCKET_W, POCKET_H, POCKET_T = DISP_W + 0.8, DISP_H + 0.6, 7.0   # pocket (display 5 mm, open to the chamber behind);
+POCKET_W, POCKET_H, POCKET_T = DISP_W + 0.8, DISP_H + 0.6, DISP_T + 0.3   # pocket: the display back is flush with the
+# chamber wall, so the flat carrier holds it;
 # clearance 0.8/0.6: with 0.4 the display did not fit the print (prints come out tighter, module rather 232)
 
 # Electronics chamber (open at the bottom, closed by the bottom plate)
@@ -91,10 +93,7 @@ MIC_D, MIC_Z = 2.5, 40.0                  # microphone hole left (unused)
 SC_L, SC_W, SC_PCB = 41.3, 20.1, 1.6       # board without tab and plug
 SC_TAB_L, SC_TAB_W = 10.0, 14.5            # narrow tab (former speaker jack)
 SC_RUN = 93.0                              # end of the tab to the bend of the OTG cable
-# Pi with its connectors facing back, plug side about 29 mm in front of the back wall. At x = 76 the SD card
-# (right, sticks out ~2.5 mm) hit the front screw boss, so the Pi moved to x = 72.
-ZERO_X, ZERO_Y = 72.0, 31.4
-ZERO_X_SC = 76.0              # Pi position the sound card bay is calculated from (kept so the base stays unchanged)
+ZERO_X_SC = 76.0              # Pi position (V2) the sound card bay is calculated from
 PI_OTG_FROM_RIGHT = 41.4                   # USB data socket of the Pi Zero: center 41.4 mm from the SD card end
 # The SD card is on the right (components up, sockets at the back) → socket at x ≈ 63. The sound card
 # sits so that its OTG cable bends down right above it.
@@ -129,13 +128,45 @@ DOT_TEST_D = (7.9, 7.8, 7.7, 7.6)          # head sizes for a fit test (make_dot
 DOT_PLUNGER_D = 2.6                        # plunger on the back of the flange (button cap is about Ø 3.5)
 DOT_TEST_PLUNGER = (0.5, 1.0, 1.5, 2.0)    # fit test: gap to the button (button height not measured), head 7.7
 
-# Pi Zero (WH / 2 W): hole spacing 58 x 23, M2.5
-DRV_X, DRV_Y = -45.0, 48.0         # center of the display driver board on the bottom plate
-DRV_W, DRV_D = 55.0, 45.1          # board (x across, y depth)
-DRV_HOLE_DX, DRV_HOLE_DY = DRV_W - 6, DRV_D - 6   # holes 3 mm from the edge: 49 x 39.1
-ZERO_SCREW_PILOT = 1.9            # pilot hole for M2 screws (self-tapping in PLA)
-DRV_SCREW_PILOT = 2.2             # pilot hole for the M2.5 screws of the display driver board
-STANDOFF_H = 6.0
+# ---------- Carrier (front coordinates: y = depth behind the front plane, z = up along the front) ----------
+CAR_T, CAR_GAP = 3.0, 0.1                    # thickness, gap to the chamber wall
+CAR_X0, CAR_X1 = -108.5, 108.5               # between the front screw bosses
+CAR_Z0, CAR_Z1 = 8.5, 86.8                   # just above the bottom plate / just below the ceiling
+CAR_SCREW_X = (-95.0, -30.0, 40.0, 103.0)    # M2.5 self-tapping, all below the display (reachable from below)
+CAR_SCREW_Z = 13.0                           # the free edge of the display pocket is at 15.5
+CAR_SCREW_DEPTH = 5.0                        # pilot hole in the front wall (7.3 mm thick there)
+HOOKS = ((-64.0, -44.0), (0.0, 20.0), (62.0, 84.0))  # lips under the ceiling behind the top edge of the carrier
+HOOK_Z0, HOOK_T, HOOK_GAP = 84.0, 3.2, 0.3
+FLEX_WIN = (-120.0, -71.0, 28.0, 100.0)      # notch for the display's flex board and ribbon cable: open to the left and to
+# the top, because the carrier slides up past both
+POST_D, POST_FOOT_D, POST_FOOT_H = 6.5, 10.0, 4.0       # posts with a conical foot (thin ones broke off in V2)
+BOARD_PILOT = 2.2                            # M2.5 self-tapping for all boards
+
+# Raspberry Pi: SD card to the right wall, connectors down (towards the open bottom), components to the back.
+# Full-size boards (3B/3B+/4B/5: holes 58 x 49) and Zero boards (58 x 23) have their own posts. The Zero posts are
+# shorter: they end below a full-size board, whose SD card socket sits on the underside.
+PI_POST = 14.7                               # high enough for the driver board's USB-C plug to pass underneath
+PI_X_SD = 105.0                              # board edge on the SD card side
+PI_Z = 31.0                                  # connector edge of a full-size board
+PI_HOLE_X = (3.5, 61.5)                      # from the SD card edge
+PI_ROWS = (3.5, 52.5)                        # above PI_Z
+PI_ZERO_POST = 12.8
+PI_ZERO_X_SD, PI_ZERO_Z = PI_X_SD + 1.5, PI_Z + 18.9   # leaves about 36 mm below a Zero for straight plugs
+PI_ZERO_ROWS = (3.5, 26.5)                   # above PI_ZERO_Z
+
+# Display driver board HDMI-HSD088-V12 (measured 55 x 45.1, holes Ø 3, 3 mm from the edge: 49 x 39.1).
+# Components face the carrier, ribbon cable socket to the left, HDMI/USB-C to the right: the ribbon cable then
+# arrives without a twist. The hole pattern is symmetric, so every other orientation fits the same posts.
+DRV_W, DRV_D, DRV_POST = 55.0, 45.1, 8.0
+DRV_X, DRV_Z = -14.0 - DRV_W / 2, 28.0 + DRV_D / 2      # center
+DRV_HOLE_DX, DRV_HOLE_DY = DRV_W - 6, DRV_D - 6
+
+# Ventilation
+FAN_X, FAN_W, FAN_T, FAN_HOLES = 71.0, 60.0, 25.0, 50.0 # optional fan (Noctua NF-A6x25), lies flat, blows up
+FAN_Z = 6.0                                  # its bottom, just above the bottom plate
+TEST_X0 = 37.0                               # the test print contains the base from here to the right end
+FAN_BOSS_D = 8.5                             # it hangs from two bosses at the back wall (M3 x 30, self-tapping)
+OUT_Z0, OUT_Z1, OUT_W, OUT_PITCH = 62.0, 80.0, 2.6, 7.0 # outlet slots at the top of the back wall
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -163,7 +194,6 @@ def tilt_geom(tilt):
     g["plate_y1"] = g["back_in"] + PLATE_OVERLAP
     g["slot_back"] = g["acr_y"] + ACR_T + ACR_CLEAR             # back edge of the acrylic slot
     g["low_top"] = H - SLOT_DEPTH - SLOT_FLOOR                  # ceiling of the hollow under the slot
-    g["zero_y"] = ZERO_Y + g["sh"] / 2
     front_top = CH_TOP * ta + (BEZEL_T + POCKET_T) / co          # chamber front wall, top
     g["pillar_y"] = (max(BEZEL_T + POCKET_T, front_top) + PILLAR_R + 1, g["back_in"] - PILLAR_R + 1)
     front40 = BTN_Z * ta + (BEZEL_T + POCKET_T) / co
@@ -202,10 +232,9 @@ def make_body(tilt=0.0):
     pocket = box(DISP_X - POCKET_W / 2, DISP_X + POCKET_W / 2, BEZEL_T, BEZEL_T + POCKET_T, pb, pt)
     for c in (win, chamfer, pocket):
         b = b.cut(tilt_front(c, g))
-    # pilot holes for the display clamps top and bottom (M2.5 self-tapping)
-    for zs in clamp_screw_z():
-        for x in CLAMP_SCREW_X:
-            b = b.cut(tilt_front(cq.Workplane("XZ").workplane(offset=-(BEZEL_T + POCKET_T + 0.5)).center(DISP_X + x, zs).circle(1.1).extrude(6.5), g))
+    # pilot holes for the carrier screws (M2.5 self-tapping)
+    for x in CAR_SCREW_X:
+        b = b.cut(tilt_front(cq.Workplane("XZ").workplane(offset=-(BEZEL_T + POCKET_T + 0.5)).center(x, CAR_SCREW_Z).circle(1.1).extrude(CAR_SCREW_DEPTH + 0.5), g))
     # chamber (front wall parallel to the front) + cut-out for the bottom plate
     ch_y0 = BEZEL_T + POCKET_T
     chamber = box(-CH_W / 2, CH_W / 2, 0, g["ch_y1"], -1, CH_TOP).cut(front_space(g, ch_y0))
@@ -236,6 +265,8 @@ def make_body(tilt=0.0):
     b = power_dot_mount(b, g, side=1)       # right: power
     b = power_dot_mount(b, g, side=-1)      # left: mic on/off
     b = soundcard_mount(b, g)
+    b = b.union(carrier_hooks(g))
+    b = vent_and_fan(b, g)
     return b
 
 
@@ -406,39 +437,77 @@ def make_dot(d=None, plunger=0.0, marks=0, flange_d=None):
     return dot
 
 
-def clamp_screw_z():
-    """Screw heights (front coordinates): bottom, top – centered in the flange."""
-    pb, pt = DISP_Z - POCKET_H / 2, DISP_Z + POCKET_H / 2
-    return (pb + CLAMP_LIP - CLAMP_FLANGE / 2, pt - CLAMP_LIP + CLAMP_FLANGE / 2)
+def fan_y(g):
+    return g["back_in"] - 0.5 - FAN_W / 2
 
 
-def make_display_clamp(tilt=15.0, top=False):
-    """Display clamp (bottom or top, same shape mirrored): the lip reaches behind the display edge, the flange is
-    screwed to the chamber front wall. Lay the display straight into the pocket from behind, screw on both clamps.
-    In front coordinates (laid flat for printing)."""
-    pb = DISP_Z - POCKET_H / 2
-    y9 = BEZEL_T + POCKET_T
-    db = BEZEL_T + DISP_T + 0.3
-    L = CLAMP_L
-    zs = clamp_screw_z()[0]
-    lip = box(-L / 2, L / 2, db, y9 + 0.3, pb + 0.2, pb + CLAMP_LIP)
-    flange = box(-L / 2, L / 2, y9 + 0.3, y9 + 2.8, pb + CLAMP_LIP - CLAMP_FLANGE, pb + CLAMP_LIP)
-    c = lip.union(flange).edges("|X and <Z").fillet(0.8)
-    for x in CLAMP_SCREW_X:
-        c = c.cut(cq.Workplane("XZ").workplane(offset=-(y9 + 5)).center(x, zs).circle(1.45).extrude(6))
-    if top:
-        c = c.mirror("XY", (0, 0, DISP_Z))
-    return c.translate((DISP_X, 0, 0))     # sits centered on the (shifted) display
+def pi_posts():
+    """Post centers (x, z in front coordinates) for full-size boards."""
+    return [(PI_X_SD - hx, PI_Z + hz) for hx in PI_HOLE_X for hz in PI_ROWS]
 
 
-STANDOFF_PAD = 3.0 + 1.8          # radius of the solid area under a standoff
+def zero_posts():
+    return [(PI_ZERO_X_SD - hx, PI_ZERO_Z + hz) for hx in PI_HOLE_X for hz in PI_ZERO_ROWS]
 
 
-def standoff_xy(g):
-    """Centers of all standoffs on the bottom plate (driver board and Pi)."""
-    drv = [(DRV_X + dx, DRV_Y + dy) for dx in (-DRV_HOLE_DX / 2, DRV_HOLE_DX / 2) for dy in (-DRV_HOLE_DY / 2, DRV_HOLE_DY / 2)]
-    pi = [(ZERO_X + dx, g["zero_y"] + dy) for dx in (-29, 29) for dy in (-11.5, 11.5)]
-    return drv + pi
+def drv_posts():
+    return [(DRV_X + sx * DRV_HOLE_DX / 2, DRV_Z + sz * DRV_HOLE_DY / 2) for sx in (-1, 1) for sz in (-1, 1)]
+
+
+def make_carrier():
+    """Carrier in front coordinates (tilt_front turns it into place). Flat front side = print bed."""
+    y0 = BEZEL_T + POCKET_T + CAR_GAP
+    y1 = y0 + CAR_T
+    c = box(CAR_X0, CAR_X1, y0, y1, CAR_Z0, CAR_Z1).edges("|Y").fillet(2)
+    c = c.edges(">Z and |X").chamfer(0.8)                      # slides over the pocket edge and under the hooks
+    c = c.cut(box(FLEX_WIN[0], FLEX_WIN[1], y0 - 1, y1 + 1, FLEX_WIN[2], FLEX_WIN[3]).edges("|Y and >X").fillet(3))
+    # openings: air behind the Pi and the driver board, less material
+    for x0, x1, z0, z1 in ((53, 94, 41, 78), (-57, -26, 36, 65)):
+        c = c.cut(box(x0, x1, y0 - 1, y1 + 1, z0, z1).edges("|Y").fillet(3))
+    # pairs of slots for cable ties
+    for x, z in ((-90, 21), (-50, 21), (10, 21), (10, 50), (28, 50), (30, 78), (-35, 79)):
+        for dz in (-3.5, 3.5):
+            c = c.cut(box(x - 2.2, x + 2.2, y0 - 1, y1 + 1, z + dz - 1, z + dz + 1))
+    y_cyl = lambda r, x, z, a, b: cq.Workplane("XZ").workplane(offset=-a).center(x, z).circle(r).extrude(-(b - a))
+    for posts, h in ((pi_posts(), PI_POST), (zero_posts(), PI_ZERO_POST), (drv_posts(), DRV_POST)):
+        for x, z in posts:
+            foot = cq.Workplane("XZ").workplane(offset=-(y1 - 0.01)).center(x, z).circle(POST_FOOT_D / 2) \
+                .workplane(offset=-POST_FOOT_H).circle(POST_D / 2).loft()
+            c = c.union(y_cyl(POST_D / 2, x, z, y1 - 0.01, y1 + h)).union(foot)
+    c = c.intersect(box(CAR_X0, CAR_X1, y0 - 1, y1 + 50, CAR_Z0, CAR_Z1))
+    for posts, h in ((pi_posts(), PI_POST), (zero_posts(), PI_ZERO_POST), (drv_posts(), DRV_POST)):
+        for x, z in posts:
+            c = c.cut(y_cyl(BOARD_PILOT / 2, x, z, y1 + 0.6, y1 + h + 1))
+    for x in CAR_SCREW_X:
+        c = c.cut(y_cyl(1.45, x, CAR_SCREW_Z, y0 - 1, y1 + 1))
+    return c
+
+
+def carrier_hooks(g):
+    """Lips hanging from the ceiling: the top edge of the carrier sits between them and the front wall."""
+    a = BEZEL_T + POCKET_T + CAR_GAP + CAR_T + HOOK_GAP
+    r = None
+    for x0, x1 in HOOKS:
+        h = box(x0, x1, a, a + HOOK_T, HOOK_Z0, 92).faces("<Z").edges("<Y").chamfer(1.0)
+        r = h if r is None else r.union(h)
+    return tilt_front(r, g).intersect(box(-300, 300, -50, 300, 0, CH_TOP + 0.5))
+
+
+def vent_and_fan(b, g):
+    """Outlet slots at the top of the back wall, two bosses for the optional fan."""
+    n = int(max(RIB_X) / OUT_PITCH)                    # only between the outer ribs: three even groups
+    for i in range(-n, n + 1):
+        x = i * OUT_PITCH
+        if any(abs(x - r) < BACK_RIB_T / 2 + OUT_W / 2 + 0.8 for r in RIB_X):
+            continue
+        b = b.cut(box(x - OUT_W / 2, x + OUT_W / 2, g["back_in"] - 1, g["d"] + 1, OUT_Z0, OUT_Z1).edges("|Y").fillet(OUT_W / 2 - 0.05))
+    y, z = fan_y(g) + FAN_HOLES / 2, FAN_Z + FAN_T
+    for sx in (-1, 1):
+        x = FAN_X + sx * FAN_HOLES / 2
+        boss = cyl_z(FAN_BOSS_D / 2, x, y, z, H - TOP_SKIN + 0.5)
+        boss = boss.union(box(x - 1.5, x + 1.5, y, g["back_in"] + 0.5, z, H - TOP_SKIN + 0.5))
+        b = b.union(boss).cut(cyl_z(PILLAR_HOLE / 2, x, y, z - 0.1, z + 12))
+    return b
 
 
 def make_plate(tilt=0.0):
@@ -451,35 +520,21 @@ def make_plate(tilt=0.0):
         for y in g["pillar_y"]:
             p = p.cut(cyl_z(1.7, sx * px, y, -1, PLATE_T + 1))                     # M3 clearance hole
             p = p.cut(cyl_z(3.2, sx * px, y, -1, 3.3))                             # counterbore for the cylinder head
-    # vent slots: front left (under the sound card/display board) and at the back across the width (under the Pi and the hollow)
-    ym = (PLATE_Y0 + 61.0) / 2
-    near = lambda x, y0, y1: any(abs(sx - x) < 1.5 + STANDOFF_PAD and y0 - STANDOFF_PAD < sy < y1 + STANDOFF_PAD
-                                 for sx, sy in standoff_xy(g))
+    slot = lambda x, y0, y1: box(x - 1.5, x + 1.5, y0, y1, -1, PLATE_T + 1).edges("|Z").fillet(1.4)
+    # air inlet under the fan (also without a fan the main inlet): slots inside a circle of the fan's size
+    r, yf = FAN_W / 2 - 2, fan_y(g)
+    for i in range(-4, 5):
+        x = i * 6.0
+        h = math.sqrt(r * r - x * x)
+        for y0, y1 in ((yf - h, yf - 1.5), (yf + 1.5, yf + h)):                    # a bar across the middle keeps it stiff
+            p = p.cut(slot(FAN_X + x, y0, y1))
+    # inlet on the left under the driver board
     for i in range(7):
-        x = -95 + i * 12
-        if near(x, ym - 14, ym + 14):      # would lie under a standoff (standoffs broke off there): leave out
-            continue
-        p = p.cut(box(x - 1.5, x + 1.5, ym - 14, ym + 14, -1, PLATE_T + 1).edges("|Z").fillet(1.4))
-    yb = (g["ch_y1"] + g["plate_y1"]) / 2 + 1
-    for i in range(15):
-        x = -98 + i * 14
-        if near(x, yb - 9, yb + 9):
-            continue
-        p = p.cut(box(x - 1.5, x + 1.5, yb - 9, yb + 9, -1, PLATE_T + 1).edges("|Z").fillet(1.4))
+        x = -90 + i * 11
+        p = p.cut(slot(x, 24, 50)).cut(slot(x, 62, 88))
     # holes for the push-in feet
     for x, y in foot_xy(tilt):
         p = p.cut(cyl_z(FOOT_HOLE / 2, x, y, -1, PLATE_T + 1))
-    # Display driver board HDMI-HSD088-V12, 55 x 45.1, holes Ø 3, 3 mm from the edge (spacing 49 x 39.1, measured,
-    # M2.5 screws). Installed with HDMI/USB-C to the right (towards the Pi), FFC socket to the left (towards the display).
-    for dx in (-DRV_HOLE_DX / 2, DRV_HOLE_DX / 2):
-        for dy in (-DRV_HOLE_DY / 2, DRV_HOLE_DY / 2):
-            p = p.union(cyl_z(2.8, DRV_X + dx, DRV_Y + dy, PLATE_T, PLATE_T + STANDOFF_H))
-            p = p.cut(cyl_z(DRV_SCREW_PILOT / 2, DRV_X + dx, DRV_Y + dy, PLATE_T, PLATE_T + STANDOFF_H + 1))
-    # Pi Zero standoffs
-    for dx in (-29, 29):
-        for dy in (-11.5, 11.5):
-            p = p.union(cyl_z(3, ZERO_X + dx, g["zero_y"] + dy, PLATE_T, PLATE_T + STANDOFF_H))
-            p = p.cut(cyl_z(ZERO_SCREW_PILOT / 2, ZERO_X + dx, g["zero_y"] + dy, PLATE_T, PLATE_T + STANDOFF_H + 1))
     return p
 
 
@@ -520,17 +575,20 @@ if __name__ == "__main__":
     asm.add(plate, name="Bottom_plate", color=cq.Color(0.3, 0.3, 0.3))
     asm.add(acr, name="Acrylic_rest", color=cq.Color(0.85, 0.92, 0.95, 0.35))
     g_ = tilt_geom(tilt)
-    clamp = make_display_clamp(tilt)
-    asm.add(tilt_front(clamp, g_), name="Display_clamp_bottom", color=cq.Color(0.2, 0.2, 0.2))
-    asm.add(tilt_front(make_display_clamp(tilt, top=True), g_), name="Display_clamp_top", color=cq.Color(0.2, 0.2, 0.2))
-    cq.exporters.export(tilt_front(clamp, g_), f"{out}/display_clamp.stl", tolerance=0.02, angularTolerance=0.1)
-    cq.exporters.export(clamp.rotate((0, 0, 0), (1, 0, 0), -90), f"{out}/display_clamp_print.stl", tolerance=0.02, angularTolerance=0.1)
+    carrier = make_carrier()
+    asm.add(tilt_front(carrier, g_), name="Carrier", color=cq.Color(0.2, 0.2, 0.2))
+    cq.exporters.export(tilt_front(carrier, g_), f"{out}/carrier.stl", tolerance=0.03, angularTolerance=0.1)
+    cq.exporters.export(carrier.rotate((0, 0, 0), (1, 0, 0), 90), f"{out}/carrier_print.stl", tolerance=0.03, angularTolerance=0.1)
 
     # Print orientation: base upside down on its smooth top (rotated about the x axis).
     # The chamber is then open towards the top; the edge under the display window is carried by
     # the break-off ribs (print_ribs).
     body_p = body.union(print_ribs(g_)).rotate((0, 0, 0), (1, 0, 0), 180)
     plate_p = plate
+    # Test print: only the right part of the base (carrier hook and screws, Pi, fan, power button) – the full-length
+    # display sticks out at the cut. Fits next to the complete carrier on one bed.
+    test_p = body_p.intersect(box(TEST_X0, W, -200, 200, -200, 200))
+    cq.exporters.export(test_p, f"{out}/test_base_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(body_p, f"{out}/base_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(plate_p, f"{out}/bottom_plate_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(body, f"{out}/base.stl", tolerance=0.05, angularTolerance=0.1)

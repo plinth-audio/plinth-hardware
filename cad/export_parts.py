@@ -1,4 +1,4 @@
-"""Orient small parts, display clamps and edge cap for printing and save them as Bambu 3MF files with stored
+"""Orient small parts, carrier and edge cap for printing and save them as Bambu 3MF files with stored
 print settings per part (after stand.py; format see export_3mf.py)."""
 import numpy as np
 import trimesh
@@ -14,7 +14,7 @@ SMALL = {
     "bottom_shell_layers": "4",
     "enable_support": "0",
 }
-# The display clamp lies flat, no overhang.
+# The carrier lies flat, posts up, no overhang.
 CLAMP = {
     "wall_loops": "3",
     "sparse_infill_density": "15%",
@@ -66,15 +66,14 @@ def shift_y(parts, dy):
     return parts
 
 
-# Installation parts (wood PLA) on one plate: 2 display clamps (top/bottom identical), ledge, 3 pins (+1 spare), 2 dots
-_clamps = shift_y(row([("Display clamp bottom", load("display_clamp_print"), CLAMP)]), 52) + \
-    shift_y(row([("Display clamp top", load("display_clamp_print"), CLAMP)]), 30)   # same shape
+# Installation parts (wood PLA) on one plate: carrier, ledge, 3 pins (+1 spare), 2 dots
+_carrier = shift_y(row([("Carrier", load("carrier_print"), CLAMP)]), 55)
 _ledge = shift_y(row([("Ledge", load("ledge"), CLAMP)]), 5)
 _small = shift_y(row([(f"Pin {i + 1}", load("pin"), SMALL) for i in range(4)]
                      + [("Dot power", load("dot", dot_flange_down), SMALL),
                         ("Dot mic", load("dot", dot_flange_down), SMALL)], gap=12), -20)
-write("out/print_installation_parts.3mf", _clamps + _ledge + _small)
-_all = trimesh.util.concatenate([m for _, m, _ in _clamps + _ledge + _small])
+write("out/print_installation_parts.3mf", _carrier + _ledge + _small)
+_all = trimesh.util.concatenate([m for _, m, _ in _carrier + _ledge + _small])
 print("Installation parts:", np.round(_all.bounds, 1).tolist())
 write("out/print_feet.3mf", row([(f"Foot {i + 1}", load("foot"), TPU) for i in range(4)], gap=10))
 write("out/print_edge_cap.3mf", row([("Edge cap", load("edge_cap_250mm"), CAP)]))
@@ -83,7 +82,7 @@ print("Installation parts, feet, edge cap exported as 3MF")
 
 
 # All parts except the base on one plate (wood PLA): bottom plate in front (behind the exclusion zone), behind it
-# edge cap, 2 display clamps, ledge, pins, dots and feet (here in PLA, solid; TPU feet: print_feet.3mf).
+# edge cap, carrier, ledge, pins, dots and feet (here in PLA, solid; TPU feet: print_feet.3mf).
 from export_3mf import EXCLUDE_Y, PLATE_SETTINGS, place
 FOOT_PLA = SMALL
 
@@ -99,8 +98,7 @@ def at_y(parts, y0):
 _plate = load("bottom_plate_print")
 _rows = [[("Bottom plate", place(_plate, BED / 2, 0), PLATE_SETTINGS)],
          row([("Edge cap", load("edge_cap_250mm"), CAP)]),
-         row([("Display clamp bottom", load("display_clamp_print"), CLAMP)]),
-         row([("Display clamp top", load("display_clamp_print"), CLAMP)]),
+         row([("Carrier", load("carrier_print"), CLAMP)]),
          row([("Ledge", load("ledge"), CLAMP)]),
          row([(f"Pin {i + 1}", load("pin"), SMALL) for i in range(4)]
              + [("Dot power", load("dot", dot_flange_down), SMALL),
@@ -109,10 +107,20 @@ _rows = [[("Bottom plate", place(_plate, BED / 2, 0), PLATE_SETTINGS)],
 _y = EXCLUDE_Y + 0.5
 _all_rows = []
 for r in _rows:
-    _y = at_y(r, _y) + 7.0
+    _y = at_y(r, _y) + 4.0
     _all_rows += r
 for name, m, _ in _all_rows:
     lo, hi = m.bounds
     assert lo[0] >= 0 and hi[0] <= BED and lo[1] >= 0 and hi[1] <= BED, f"{name} does not fit on the bed"
 write("out/print_all_parts.3mf", _all_rows)
 print("All parts except the base:", np.round(trimesh.util.concatenate([m for _, m, _ in _all_rows]).bounds, 1).tolist())
+
+# Test print for V3: right part of the base + complete carrier (display fit, hooks, screws, boards, fan)
+from export_3mf import BASE_SETTINGS
+_test = [("Test base", place(load("test_base_print"), BED / 2, 0), BASE_SETTINGS)]
+_y = at_y(_test, EXCLUDE_Y + 0.5) + 8.0
+_test_carrier = row([("Carrier", load("carrier_print"), CLAMP)])
+assert at_y(_test_carrier, _y) <= BED
+write("out/print_test_v3.3mf", _test + _test_carrier)
+write("out/print_carrier.3mf", row([("Carrier", load("carrier_print"), CLAMP)]))
+print("Test print V3 and carrier exported")

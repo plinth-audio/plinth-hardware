@@ -23,8 +23,6 @@ if S.DISP_ROT180:
     add("s", 0xd08a2a, tf(box(S.DISP_X - S.DISP_W / 2 + 0.5, S.DISP_X - S.DISP_W / 2 + 29.8, 7.0, 8.5, d_bot + 16, d_bot + 53)))   # flex board, bottom left
 else:
     add("s", 0xd08a2a, tf(box(S.DISP_X + S.DISP_W / 2 - 29.8, S.DISP_X + S.DISP_W / 2 - 0.5, 7.0, 8.5, pt - 53, pt - 16)))       # flex board
-add("s", 0x3a3a3c, tf(S.make_display_clamp(TILT)))                                                # display clamp
-add("s", 0x3a3a3c, tf(S.make_display_clamp(TILT, top=True)))                                      # display clamp, top
 # Dot buttons + KY-004: power on the right, mic on the left (mirrored)
 xo, xi = S.W / 2, S.CH_W / 2
 yc, z = g["btn_y"], S.BTN_Z
@@ -51,14 +49,50 @@ add("s", 0xc8c8c8, box(xm0 + 4.8, xm0 + 7.6, y0 + 1.0, y0 + 4.4, zt, zt + 1.0).u
 add("s", 0xb8bcc2, box(xm1 - 2, xm1 + 12.9, ycs - 6.05, ycs + 6.05, zt - 0.6, zt + 3.9))
 add("s", 0x151515, box(xm1 + 10, x0 + S.SC_RUN, ycs - 8.5, ycs + 8.5, zt + 1.4 - 5.5, zt + 1.4 + 5.5))
 
-# --- on the bottom plate ---
-zy = g["zero_y"]; zp = S.PLATE_T + S.STANDOFF_H
-add("p", 0x1f7a3a, box(S.ZERO_X - 32.5, S.ZERO_X + 32.5, zy - 15, zy + 15, zp, zp + 1.4))
-add("p", 0x111111, box(S.ZERO_X - 25.5, S.ZERO_X + 25.5, zy - 14, zy - 9, zp + 1.4, zp + 9.9))    # pin header at the front
-add("p", 0xb8bcc2, box(S.ZERO_X - 26, S.ZERO_X + 26, zy + 11, zy + 15.5, zp + 1.4, zp + 4.4))     # sockets at the back (SD right: power, USB, mini HDMI)
-# Driver board rotated by 180°: HDMI/USB-C on the right (towards the Pi), FFC socket on the left (towards the display)
-add("p", 0x1f7a3a, box(S.DRV_X - S.DRV_W / 2, S.DRV_X + S.DRV_W / 2, S.DRV_Y - S.DRV_D / 2, S.DRV_Y + S.DRV_D / 2, zp, zp + 1.6))
-add("p", 0xb8bcc2, box(S.DRV_X + 20, S.DRV_X + 29, S.DRV_Y + 2, S.DRV_Y + 14, zp + 1.6, zp + 4.6).union(
-                   box(S.DRV_X + 20, S.DRV_X + 29, S.DRV_Y - 16, S.DRV_Y - 6, zp + 1.6, zp + 4.6)))   # HDMI, USB-C
-add("p", 0x2a2a2a, box(S.DRV_X - 26, S.DRV_X - 22, S.DRV_Y - 14, S.DRV_Y + 14, zp + 1.6, zp + 4.0))   # FFC socket
+# --- on the carrier (front coordinates, see stand.py) ---
+CAR_BACK = S.BEZEL_T + S.POCKET_T + S.CAR_GAP + S.CAR_T
+PCB, METAL, PLUG = 0x1f7a3a, 0xb8bcc2, 0x2a2a2a
 
+
+def pi_parts(kind):
+    """Raspberry Pi seen from behind: connectors down, SD card at the right wall. Local coordinates: along the
+    board from the SD side, up from the connector edge, away from the carrier (0 = underside of the board).
+    Full size: official drawing RPI-3B-V1_2; plugs are assumptions (angled on full-size boards)."""
+    yb = CAR_BACK + (S.PI_ZERO_POST if kind == "zero" else S.PI_POST)
+    x0, z0 = (S.PI_ZERO_X_SD, S.PI_ZERO_Z) if kind == "zero" else (S.PI_X_SD, S.PI_Z)
+    f = lambda a, b, c, d, e, h: tf(box(x0 - b, x0 - a, yb + e, yb + h, z0 + c, z0 + d))
+    if kind == "zero":
+        return {"board": (PCB, f(0, 65, 0, 30, 0, 1.4)), "header": (PLUG, f(7, 58, 24, 29, 1.4, 9.9)),
+                "SD card": (METAL, f(-2.5, 0, 11, 23, 1.4, 3)), "sockets": (METAL, f(8, 58, -1, 6, 1.4, 4.8)),
+                "solder side": (PLUG, f(7, 58, 24, 29, -2, 0)),
+                "HDMI adapter": (PLUG, f(2.4, 22.4, -27, -1, 2.4, 6.5)),
+                "plugs": (PLUG, f(36.1, 46.7, -35, -1, -1, 6.8).union(f(48.7, 59.3, -35, -1, -1, 6.8))), "jumper wires": (PLUG, f(7, 30, 24, 29, 9.9, 20))}
+    # USB/Ethernet: the 3B has Ethernet at the bottom, the 4B at the top; both are covered by one block
+    return {"board": (PCB, f(0, 85, 0, 56, 0, 1.6)), "header": (PLUG, f(7, 58, 50, 55, 1.6, 10.1)),
+            "SD card + socket": (METAL, f(-2.5, 15, 21, 35, -1.8, 0)), "sockets": (METAL, f(6, 57, -2.5, 12, 1.6, 8.1)),
+            "solder side": (PLUG, f(15.5, 56.5, 1, 55, -2.3, 0).union(f(66, 84, 1, 55, -2.3, 0))),
+            "USB/Ethernet": (METAL, f(65.5, 87.3, 2, 54.5, 1.6, 17.6)),
+            "plugs": (PLUG, f(4, 42, -16, -2.5, -1.5, 9)), "USB plug": (PLUG, f(87.3, 103, 39, 54, 1.6, 17)),
+            "jumper wires": (PLUG, f(7, 30, 50, 55, 10.1, 20))}
+
+
+def driver_parts():
+    """Display driver board: components towards the carrier, ribbon cable socket left, HDMI/USB-C right."""
+    yb = CAR_BACK + S.DRV_POST
+    f = lambda a, b, c, d, e, h: tf(box(S.DRV_X - S.DRV_W / 2 + a, S.DRV_X - S.DRV_W / 2 + b, yb - h, yb - e,
+                                        S.DRV_Z - S.DRV_D / 2 + c, S.DRV_Z - S.DRV_D / 2 + d))
+    r = {"driver board": (PCB, f(0, 55, 0, 45.1, -1.6, 0)), "ribbon cable socket": (PLUG, f(0, 5, 8, 37, 0, 2.5)),
+         "driver sockets": (METAL, f(46, 56.5, 6.5, 16.5, 0, 3.2).union(f(46, 56.5, 24, 37, 0, 3.4)))}
+    r["HDMI adapter"] = (PLUG, f(56.5, 82, 21, 40, -0.5, 4.5))
+    r["USB-C plug"] = (PLUG, f(56.5, 100, 6, 16.5, -3, 6.5))
+    return r
+
+
+def fan_parts():
+    y, w = S.fan_y(g), S.FAN_W / 2
+    return {"fan": (0xa9735a, box(S.FAN_X - w, S.FAN_X + w, y - w, y + w, S.FAN_Z, S.FAN_Z + S.FAN_T))}
+
+
+for group in (pi_parts("3b"), driver_parts(), fan_parts()):
+    for c, s_ in group.values():
+        add("p", c, s_)

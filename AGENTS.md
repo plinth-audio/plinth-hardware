@@ -27,6 +27,10 @@ cd cad && PATH="$PWD/../.venv/bin:$PATH" ./build.sh
 ```
 A build takes a few minutes. It must end with `OK, no collisions`.
 
+Version 3 (branch `v3`, not printed yet): all boards sit on a carrier behind the display (`make_carrier`), the bottom
+plate is only a lid. `check.py` covers a full-size Pi and a Zero, sliding the carrier in, and screwdriver access.
+`manual/` still draws version 2 and needs an update once version 3 has been built.
+
 After **every** geometry change:
 1. Rebuild with `build.sh` (never edit generated files in `cad/out/`).
 2. All intersection volumes in the `check.py` output must be `0.000`.
