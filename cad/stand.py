@@ -87,22 +87,26 @@ ACR_TOP = 240.0                   # top edge of the sheet above the table
 
 # Cable and microphone
 USB_Z = 16.0                              # center of the USB-C socket above the table
-MIC_D, MIC_Z = 2.5, 40.0                  # microphone hole left (unused)
-# Waveshare USB TO AUDIO as a bare board (case removed, speaker jack clipped off),
-# lies horizontally under the ceiling in front of the acrylic (under the leaning cover), microphones face up
+# Microphone at the back wall, left (seen from the front), away from the fan. Two vertical rails on the inside take a
+# plug-in holder from below, either for the USB sound card or for a small I2S microphone; the base is the same.
+# Waveshare USB TO AUDIO as a bare board (case removed, speaker jack clipped off): component side towards the wall,
+# tab to the left. USB plug and OTG socket stick out up to 6.9 mm on that side, hence the distance to the wall.
 SC_L, SC_W, SC_PCB = 41.3, 20.1, 1.6       # board without tab and plug
 SC_TAB_L, SC_TAB_W = 10.0, 14.5            # narrow tab (former speaker jack)
 SC_RUN = 93.0                              # end of the tab to the bend of the OTG cable
-ZERO_X_SC = 76.0              # Pi position (V2) the sound card bay is calculated from
-PI_OTG_FROM_RIGHT = 41.4                   # USB data socket of the Pi Zero: center 41.4 mm from the SD card end
-# The SD card is on the right (components up, sockets at the back) → socket at x ≈ 63. The sound card
-# sits so that its OTG cable bends down right above it.
-SC_X_END = ZERO_X_SC + 32.5 - PI_OTG_FROM_RIGHT - SC_RUN    # end of the tab (left), ≈ −26
-SC_TOP_SKIN = 2.5                          # ceiling thickness above the board bay
-SC_PCB_TOP = 80.0                          # top (component side) of the board
-SC_ADAPTER_H, SC_ADAPTER_W = 12.0, 19.0    # USB-A socket of the OTG cable (height, width)
-SC_BAY_EXTRA = 12.0                        # the bay above the cable reaches this far past the bend
-CABLE_R = 3.0                              # radius of edges that cables run over (Pi + sound card bays)
+SC_X_END, SC_Z = -108.0, 32.0              # end of the tab (left), center height of the board
+SC_GAP = 7.2                               # component side to the back wall
+MIC_FROM_END, MIC_FROM_EDGE = 6.2, 2.7     # MEMS microphones: distance from the board end / from the long edge
+MIC_X = SC_X_END + SC_TAB_L + MIC_FROM_END                             # both holes at this x …
+MIC_Z = (SC_Z - SC_W / 2 + MIC_FROM_EDGE, SC_Z + SC_W / 2 - MIC_FROM_EDGE)   # … lower (also for I2S), upper
+MIC_HOLE = 2.0                             # hole on the outside
+MH_X0, MH_X1, MH_Z0, MH_Z1 = -105.0, -63.0, 5.4, 44.3   # holder plate; the bottom plate keeps it from sliding out
+MH_T, MH_LIP, MH_LIP_T = 2.4, 1.5, 1.8     # plate thickness, rail lip (overlap, thickness)
+MIC_TEST = (-130.0, -52.0, 93.5, 130.0, -1.0, 56.0)     # test print: this corner of the base (x, y, z)
+MH_CLEAR = (0.4, 0.1)                      # play behind the lip at the bottom / top: pushed in, it presses on the wall
+# Round INMP441 board (listings say 14-15 mm, NOT measured): V-shaped rest below, two M2.5 screw heads hold the edge
+I2S_D, I2S_PCB, I2S_PAD, I2S_SCREW = 14.5, 1.6, 5.0, 8.9
+CABLE_R = 3.0                              # radius of edges that cables run over
 MIC_FROM_END, MIC_FROM_EDGE = 6.2, 2.7     # MEMS microphones: distance from the board end / from the long edge
 MIC_HOLE = 2.0                             # hole on the outside
 BTN_Z = 40.0                              # height of the power dot (right) and mic dot (left)
@@ -264,7 +268,7 @@ def make_body(tilt=0.0):
     b = usb_mount(b, g)
     b = power_dot_mount(b, g, side=1)       # right: power
     b = power_dot_mount(b, g, side=-1)      # left: mic on/off
-    b = soundcard_mount(b, g)
+    b = mic_mount(b, g)
     b = b.union(carrier_hooks(g))
     b = vent_and_fan(b, g)
     return b
@@ -279,36 +283,61 @@ def round_edges(b, p0, p1, r):
     return sel.fillet(r)
 
 
-def soundcard_mount(b, g):
-    """Bare sound card horizontally under the ceiling, component side up, right in front of the acrylic.
-    Installing from below: lift the board up to the right of the rails and push it, tab first,
-    to the left into both grooves up to the stop. Then plug in the OTG cable;
-    the cable bends down to the right into the chamber."""
-    y1 = g["ch_y1"] - 0.3                            # back edge of the board
-    y0 = y1 - SC_W
-    zt, zb = SC_PCB_TOP, SC_PCB_TOP - SC_PCB
-    x0, x1 = SC_X_END, SC_X_END + SC_RUN + SC_BAY_EXTRA
-    xm0, xm1 = x0 + SC_TAB_L, x0 + SC_TAB_L + SC_L
-    ztop = H - SC_TOP_SKIN
-    yc = (y0 + y1) / 2
-    # bay in the ceiling above board, tab and cable socket (rounded inner corners)
-    b = b.cut(box(x0 - 0.5, x1, y0 - 0.6, y1 + 0.6, CH_TOP - 1, ztop))
-    deep = box(xm1, x1, y0 - 0.6, y1 + 0.6, zt + 1.4 - SC_ADAPTER_H / 2 - 0.5, ztop)
-    b = b.cut(deep.edges(">X and (|Y or |Z)").edges(">Z or |Z").fillet(CABLE_R - 0.5))
-    # round the edge at the right end over which the cable bends down into the chamber
-    b = round_edges(b, (x1 - 0.5, y0 - 2, CH_TOP - 0.5), (x1 + 0.5, g["ch_y1"] - 0.05, CH_TOP + 0.5), CABLE_R)
-    # rails with grooves along both long edges, stop for the shoulders on the left
-    for ra, rb, ga, gb in ((y0 - 2.0, y0 + 0.6, y0 - TOL, y0 + 0.6), (y1 - 0.6, y1 + 2.0, y1 - 0.6, y1 + TOL)):
-        rail = box(xm0 - 1.5, xm1, ra, rb, zb - 2.0, ztop + 0.5)
-        rail = rail.cut(box(xm0 - TOL, xm1 + 1, ga, gb, zb - TOL, zt + TOL))
+def cyl_y(r, x, z, y0, y1):
+    return cq.Workplane("XZ").workplane(offset=-y0).center(x, z).circle(r).extrude(-(y1 - y0))
+
+
+def mic_mount(b, g):
+    """Two sound holes in the back wall and two vertical rails for the plug-in holder (make_mic_holder)."""
+    bi = g["back_in"]
+    zt = MH_Z1 + 0.2                                    # the groove is closed here: stop for the holder
+    for sx, xe in ((-1, MH_X0), (1, MH_X1)):
+        x_in, x_gr, x_out = xe - sx * MH_LIP, xe + sx * TOL, xe + sx * (TOL + 1.8)
+        depth = MH_T + MH_CLEAR[0] + MH_LIP_T
+        # 45 degrees at the top end: printed upside down it grows out of the wall there
+        prof = [(bi + 0.5, PLATE_T + 0.3), (bi - depth, PLATE_T + 0.3), (bi - depth, zt + 1.2), (bi + 0.5, zt + 1.2 + depth + 0.5)]
+        rail = cq.Workplane("YZ").workplane(offset=min(x_in, x_out)).polyline(prof).close().extrude(abs(x_out - x_in))
+        groove = [(bi, PLATE_T), (bi - MH_T - MH_CLEAR[0], PLATE_T), (bi - MH_T - MH_CLEAR[1], zt), (bi, zt)]
+        rail = rail.cut(cq.Workplane("YZ").workplane(offset=min(x_in - sx, x_gr)).polyline(groove).close().extrude(abs(x_gr - x_in) + 1))
         b = b.union(rail)
-    # microphone holes facing up, collar down to just above the microphones
-    xmic = xm0 + MIC_FROM_END
-    for ym in (y0 + MIC_FROM_EDGE, y1 - MIC_FROM_EDGE):
-        b = b.union(cyl_z(3.2, xmic, ym, zt + 1.3, ztop + 0.5))
-        b = b.cut(cyl_z(MIC_HOLE / 2, xmic, ym, ztop - 1, H + 1))
-        b = b.cut(cyl_z(2.2, xmic, ym, zt, ztop - 0.8))
+    for z in MIC_Z:
+        b = b.cut(cyl_y(MIC_HOLE / 2, MIC_X, z, bi - 1, g["d"] + 1))
     return b
+
+
+def make_mic_holder(kind, tilt=TILT):
+    """Plug-in microphone holder in its installed position. kind: "usb" (sound card) or "i2s" (INMP441 board)."""
+    bi = tilt_geom(tilt)["back_in"]
+    h = box(MH_X0, MH_X1, bi - MH_T, bi, MH_Z0, MH_Z1).edges("|Y").chamfer(1.0)
+    xi0, xi1 = MH_X0 + MH_LIP + 0.4, MH_X1 - MH_LIP - 0.4          # free width between the rail lips
+    if kind == "usb":
+        yf, yk = bi - SC_GAP, bi - SC_GAP - SC_PCB                 # component side, back of the board
+        x_sh = SC_X_END + SC_TAB_L                                 # the shoulders next to the tab stop here
+        for sz in (-1, 1):
+            ze = SC_Z + sz * (SC_W / 2 + TOL)
+            zb = lambda u, v: (min(ze + sz * u, ze + sz * v), max(ze + sz * u, ze + sz * v))
+            h = h.union(box(x_sh - 1.7, xi1, yk - TOL - 1.4, bi - 0.5, *zb(0, 1.8)))        # side wall
+            h = h.union(box(x_sh - 1.7, xi1, yf + 0.1, bi - 0.5, *zb(-0.8, 0.1)))           # shelf, component side
+            h = h.union(box(x_sh - 1.7, xi1, yk - TOL - 1.4, yk - TOL, *zb(-1.0, 0.1)))     # lip behind the board
+            h = h.union(box(x_sh - 1.7, x_sh - TOL, yk - TOL - 1.4, bi - 0.5, *zb(-2.6, 0.1)))   # stop
+            h = h.union(cyl_y(0.6, xi1 - 6, ze + sz * 0.3, yk - TOL, yf + 0.2))             # nub: holds the board by friction
+        for z in MIC_Z:
+            h = h.union(cyl_y(3.2, MIC_X, z, yf + 1.3, bi - 0.5))
+        h = h.intersect(box(-300, 300, -300, 300, SC_Z - SC_W / 2 - 2.0, MH_Z1).union(box(MH_X0, MH_X1, bi - MH_T, bi, 0, 60)))
+        for z in MIC_Z:
+            h = h.cut(cyl_y(2.2, MIC_X, z, bi - 20, bi + 1))
+    else:
+        z, yp = MIC_Z[0], bi - I2S_PAD
+        x0, x1 = max(xi0, MIC_X - 12), MIC_X + 12
+        h = h.union(box(x0, x1, yp, bi - 0.5, z - 12, z + 8))
+        for sx in (-1, 1):                                         # V rest, thinner than the board
+            r = I2S_D / 2 * math.sqrt(2)
+            v = cq.Workplane("XZ").workplane(offset=-(yp - 1.0)).polyline(
+                [(MIC_X, z - r), (MIC_X + sx * 5.6, z - r + 5.6), (MIC_X + sx * 5.6, z - 12), (MIC_X, z - 12)]).close().extrude(-1.5)
+            h = h.union(v)
+            h = h.cut(cyl_y(BOARD_PILOT / 2, MIC_X + sx * I2S_SCREW, z, yp - 1, bi - 0.4))
+        h = h.cut(cyl_y(1.5, MIC_X, z, yp - 1, bi + 1)).cut(cyl_y(2.5, MIC_X, z, yp - 1, yp + 1.0))
+    return h
 
 
 def usb_mount(b, g):
@@ -605,6 +634,12 @@ if __name__ == "__main__":
     asm.add(ledge.translate((0, g_["ledge_y"], H)), name="Ledge", color=cq.Color(0.72, 0.55, 0.36))
     for i, (x, y) in enumerate(foot_xy(tilt)):
         asm.add(make_foot().rotate((0, 0, 0), (1, 0, 0), 180).translate((x, y, 0)), name=f"Fuss_{i + 1}", color=cq.Color(0.15, 0.15, 0.15))
+    # microphone holders (print: wall side down) and a small test print: the corner of the base with the rails
+    for kind in ("usb", "i2s"):
+        cq.exporters.export(make_mic_holder(kind, tilt).rotate((0, 0, 0), (1, 0, 0), -90), f"{out}/mic_holder_{kind}_print.stl", tolerance=0.02, angularTolerance=0.1)
+    asm.add(make_mic_holder("usb", tilt), name="Mic_holder", color=cq.Color(0.2, 0.2, 0.2))
+    mic_test = body.intersect(box(*MIC_TEST)).rotate((0, 0, 0), (1, 0, 0), 180)
+    cq.exporters.export(mic_test, f"{out}/test_mic_print.stl", tolerance=0.05, angularTolerance=0.1)
     asm.save(f"{out}/plinth.step")
     for n, s in (("Base (print)", body_p), ("Bottom plate", plate_p), ("Ledge", ledge)):
         bb = s.val().BoundingBox()

@@ -29,6 +29,8 @@ A build takes a few minutes. It must end with `OK, no collisions`.
 
 Version 3 (branch `v3`, not printed yet): all boards sit on a carrier behind the display (`make_carrier`), the bottom
 plate is only a lid. `check.py` covers a full-size Pi and a Zero, sliding the carrier in, and screwdriver access.
+The microphone sits at the back wall in a plug-in holder (`make_mic_holder`): one for the USB sound card, one for an
+INMP441 I2S board (board size assumed, not measured). The base is the same for both; `print_test_mic.3mf` tests the fit.
 `manual/` still draws version 2 and needs an update once version 3 has been built.
 
 After **every** geometry change:

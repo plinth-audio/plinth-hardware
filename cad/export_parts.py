@@ -72,8 +72,11 @@ _ledge = shift_y(row([("Ledge", load("ledge"), CLAMP)]), 5)
 _small = shift_y(row([(f"Pin {i + 1}", load("pin"), SMALL) for i in range(4)]
                      + [("Dot power", load("dot", dot_flange_down), SMALL),
                         ("Dot mic", load("dot", dot_flange_down), SMALL)], gap=12), -20)
-write("out/print_installation_parts.3mf", _carrier + _ledge + _small)
-_all = trimesh.util.concatenate([m for _, m, _ in _carrier + _ledge + _small])
+# microphone holder: both versions, only one of them gets used
+_holders = [("Mic holder sound card", load("mic_holder_usb_print"), SMALL), ("Mic holder I2S", load("mic_holder_i2s_print"), SMALL)]
+_mic = shift_y(row(_holders, gap=12), -60)
+write("out/print_installation_parts.3mf", _carrier + _ledge + _small + _mic)
+_all = trimesh.util.concatenate([m for _, m, _ in _carrier + _ledge + _small + _mic])
 print("Installation parts:", np.round(_all.bounds, 1).tolist())
 write("out/print_feet.3mf", row([(f"Foot {i + 1}", load("foot"), TPU) for i in range(4)], gap=10))
 write("out/print_edge_cap.3mf", row([("Edge cap", load("edge_cap_250mm"), CAP)]))
@@ -81,7 +84,12 @@ print("Installation parts, feet, edge cap exported as 3MF")
 
 
 
-# All parts except the base on one plate (wood PLA): bottom plate in front (behind the exclusion zone), behind it
+# Test print microphone: corner of the base with the rails (same orientation as in the base) + both holders
+from export_3mf import BASE_SETTINGS
+write("out/print_test_mic.3mf", row([("Test back wall", load("test_mic_print"), BASE_SETTINGS)] + _holders))
+write("out/print_mic_holders.3mf", row(_holders))
+
+# All parts except the base and the microphone holders (print_mic_holders.3mf, no room left) on one plate (wood PLA): bottom plate in front (behind the exclusion zone), behind it
 # edge cap, carrier, ledge, pins, dots and feet (here in PLA, solid; TPU feet: print_feet.3mf).
 from export_3mf import EXCLUDE_Y, PLATE_SETTINGS, place
 FOOT_PLA = SMALL

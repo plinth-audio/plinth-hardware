@@ -40,14 +40,25 @@ dd = g["d"]
 yf = dd - S.USB_WALL
 add("s", 0x8a8f96, box(-S.USBF_W / 2, S.USBF_W / 2, yf - S.USBF_T, yf, S.USB_Z - S.USBF_H / 2, S.USB_Z + S.USBF_H / 2))
 add("s", 0x2b2b2b, box(-10.5, 10.5, yf - S.USBF_T - 7, yf - S.USBF_T, S.USB_Z - 5.25, S.USB_Z + 5.25))
-# Sound card under the ceiling
-y1 = g["ch_y1"] - 0.3; y0 = y1 - S.SC_W
-zt = S.SC_PCB_TOP; zb = zt - S.SC_PCB
-x0 = S.SC_X_END; xm0 = x0 + S.SC_TAB_L; xm1 = xm0 + S.SC_L; ycs = (y0 + y1) / 2
-add("s", 0x1d4fa8, box(xm0, xm1, y0, y1, zb, zt).union(box(x0, xm0, ycs - 6.25, ycs + 6.25, zb, zt)))
-add("s", 0xc8c8c8, box(xm0 + 4.8, xm0 + 7.6, y0 + 1.0, y0 + 4.4, zt, zt + 1.0).union(box(xm0 + 4.8, xm0 + 7.6, y1 - 4.4, y1 - 1.0, zt, zt + 1.0)))
-add("s", 0xb8bcc2, box(xm1 - 2, xm1 + 12.9, ycs - 6.05, ycs + 6.05, zt - 0.6, zt + 3.9))
-add("s", 0x151515, box(xm1 + 10, x0 + S.SC_RUN, ycs - 8.5, ycs + 8.5, zt + 1.4 - 5.5, zt + 1.4 + 5.5))
+
+
+def mic_parts(kind):
+    """Microphone at the back wall: USB sound card or INMP441 board (its jumper sockets are an assumption)."""
+    bi = g["back_in"]
+    if kind == "usb":
+        y, z = bi - S.SC_GAP, S.SC_Z; x0 = S.SC_X_END; a, b = x0 + S.SC_TAB_L, x0 + S.SC_TAB_L + S.SC_L; w = S.SC_W / 2
+        mic = lambda zc: box(S.MIC_X - 1.4, S.MIC_X + 1.4, y, y + 1.0, zc - 1.7, zc + 1.7)
+        return {"sound card": (0x1d4fa8, box(a, b, y - S.SC_PCB, y, z - w, z + w).union(box(x0, a, y - S.SC_PCB, y, z - 6.25, z + 6.25))),
+                "microphones": (0xc8c8c8, mic(S.MIC_Z[0]).union(mic(S.MIC_Z[1]))),
+                "sound card plug": (0xb8bcc2, box(b - 2, b + 12.9, y - 0.6, y + 3.9, z - 6.05, z + 6.05)),
+                "OTG cable": (0x151515, box(b + 10, x0 + S.SC_RUN, y - 4.1, y + 6.9, z - 8.5, z + 8.5))}
+    y, x, z = bi - S.I2S_PAD, S.MIC_X, S.MIC_Z[0]
+    pins = lambda s: box(x + s * 3.8 - 1.3, x + s * 3.8 + 1.3, y - S.I2S_PCB - 17, y - S.I2S_PCB, z - 3.9, z + 3.9)
+    return {"I2S microphone": (0x5b3fa0, S.cyl_y(S.I2S_D / 2, x, z, y - S.I2S_PCB, y)), "jumper sockets": (0x151515, pins(-1).union(pins(1)))}
+
+
+for c, s_ in mic_parts("usb").values():
+    add("s", c, s_)
 
 # --- on the carrier (front coordinates, see stand.py) ---
 CAR_BACK = S.BEZEL_T + S.POCKET_T + S.CAR_GAP + S.CAR_T

@@ -4,7 +4,7 @@ screws must be reachable with a straight screwdriver. Every volume must be 0. Ru
 import math
 import sys
 import cadquery as cq
-from components import S, TILT, g, tf, items, pi_parts, driver_parts, fan_parts
+from components import S, TILT, g, tf, items, pi_parts, driver_parts, fan_parts, mic_parts
 
 body, plate = S.make_body(TILT), S.make_plate(TILT)
 carrier = S.tilt_front(S.make_carrier(), g)
@@ -28,18 +28,22 @@ def vol(a, b):
 
 def report(label, pairs):
     global bad
-    hits = [(n, m, v) for n, m, v in pairs if v > 0.05]
+    # the friction nubs of the microphone holder are meant to touch the sound card
+    nubs = lambda n, m: "holder" in m and (n == "sound card" or n.startswith("Board"))
+    hits = [(n, m, v) for n, m, v in pairs if v > (0.2 if nubs(n, m) else 0.05)]
     bad += len(hits)
     print(f"{label:52s} {'ok' if not hits else ''}")
     for n, m, v in hits:
         print(f"    {n} / {m}: {v:.1f} mm3  <-- COLLISION")
 
 
-housing = {"base": body, "bottom plate": plate, "carrier": carrier}
+mic_usb, mic_i2s = S.make_mic_holder("usb"), S.make_mic_holder("i2s")
+housing = {"base": body, "bottom plate": plate, "carrier": carrier, "mic holder": mic_usb}
 fixed = {f"{names.get(c, hex(c))} {i}": s for i, (gr, c, s) in enumerate(items) if gr == "s"}
 fixed["Acrylic"] = S.make_acrylic(TILT)
 report("Housing parts against each other", [(a, b, vol(housing[a], housing[b])) for a, b in
-       (("base", "bottom plate"), ("base", "carrier"), ("bottom plate", "carrier"))])
+       (("base", "bottom plate"), ("base", "carrier"), ("bottom plate", "carrier"), ("base", "mic holder"),
+        ("bottom plate", "mic holder"), ("carrier", "mic holder"))])
 outside = {"Ledge": S.make_ledge().translate((0, g["ledge_y"], S.H))}
 for x in S.LEDGE_PINS:
     outside[f"Pin {x:.0f}"] = S.make_pin().translate((x, g["ledge_y"], S.H - S.PIN_IN_BODY))
@@ -63,12 +67,26 @@ for kind, label in (("3b", "Full-size Pi"), ("zero", "Pi Zero")):
             m_ = s.translate((0, -d * math.sin(a), -d * math.cos(a)))
             pairs += [(f"{n} {d} mm down", m, vol(m_, o)) for m, o in {"base": body, **fixed}.items()]
     report(f"{label}: loaded carrier slides in from below", pairs)
+# microphone holders: installed, and pushed in from below with everything else in place (bottom plate off)
+rest = {"base": body, "carrier": carrier, **{k: v for k, v in fixed.items() if not k.startswith(("Board", "Microphones", "Sound card", "OTG"))},
+        **{k: v for k, v in fixed.items() if k.startswith("Board") and bb(v)[3] < 80}, **drv}
+for kind, hold in (("usb", mic_usb), ("i2s", mic_i2s)):
+    parts = {"holder": hold, **{k: s for k, (_, s) in mic_parts(kind).items()}}
+    inside = [(n, "holder", vol(s, hold)) for n, s in parts.items() if n != "holder"]
+    for pk in ("3b", "zero"):
+        inside += [(n, f"{pk} {m}", vol(s, o)) for n, s in parts.items() for m, (_, o) in pi_parts(pk).items()]
+    report(f"Mic holder {kind}: installed", inside + [(n, m, vol(s, o)) for n, s in parts.items() for m, o in {**rest, "bottom plate": plate, **fan}.items()])
+    pairs = [(f"{n} {d} mm down", m, vol(s.translate((0, 0, -d)), o)) for d in (0.5, 3, 8, 15, 25, 40) for n, s in parts.items() for m, o in rest.items()]
+    report(f"Mic holder {kind}: slides in from below", pairs)
+# the sound card goes into its holder from the right, tab first
+sc = {k: s for k, (_, s) in mic_parts("usb").items() if k != "OTG cable"}
+report("Sound card slides into its holder", [(n, "holder", vol(s.translate((d, 0, 0)), mic_usb)) for d in (1, 5, 10, 20, 30, 40) for n, s in sc.items()])
 # screwdriver Ø 6 behind every carrier screw, 150 mm long; the base is turned over, bottom plate and fan are off
 yb = S.BEZEL_T + S.POCKET_T + S.CAR_GAP + S.CAR_T
 pairs = []
 for x in S.CAR_SCREW_X:
     tool = tf(cq.Workplane("XZ").workplane(offset=-(yb + 0.1)).center(x, S.CAR_SCREW_Z).circle(3).extrude(-150))
-    rest = {"base": body, "carrier": carrier, **fixed, **drv,
+    rest = {"base": body, "carrier": carrier, "mic holder": mic_usb, **fixed, **drv,
             **{f"pi {k}": s for k, (_, s) in pi_parts("3b").items() if k != "plugs"}}
     pairs += [(f"Screwdriver x = {x:.0f}", m, vol(tool, o)) for m, o in rest.items()]
 report("Carrier screws reachable (plugs of the Pi not in yet)", pairs)
