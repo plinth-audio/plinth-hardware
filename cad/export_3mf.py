@@ -21,7 +21,7 @@ APP = "BambuStudio-02.09.02.65"  # marker so that Bambu Studio opens the file as
 
 # Settings per part (Bambu keys). The base is printed upside down on its smooth top (base_print.stl
 # is already rotated), 3 walls, 15 % gyroid, 5 top / 4 bottom layers. No slicer supports: the edge of the
-# display window is carried by break-off ribs inside the display pocket (in the model, stand.py print_ribs).
+# display window is carried by break-off ribs that stand behind the display window (in the model, stand.py print_ribs).
 BASE_SETTINGS = {
     "wall_loops": "3",
     "sparse_infill_density": "15%",

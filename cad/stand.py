@@ -66,7 +66,11 @@ WIN_Z = DISP_Z + _sg * (DISP_BB - DISP_BT) / 2
 # Break-off ribs (print part only): printed upside down, the step under the display is a free 233 × 7 mm
 # ceiling and the window edge a 221 mm long bridge. Slicer supports grew out through the window (strings on the
 # frame), a blocker in front did not help. Ribs inside the pocket, break them out after printing.
-RIB_N, RIB_SPAN, RIB_T, RIB_NECK = 8, 210.0, 1.2, 0.5
+# They stand on the chamber ceiling behind the carrier: a T section (web + flange) with a deep foot. Free ribs that only
+# stood in the pocket on a 0.5 mm neck fell over in the full-height print (65 mm tall).
+RIB_XS = (-105.0, -69.5, -38.5, -5.5, 25.5, 56.5, 89.5, 105.5)   # between the carrier hooks (HOOKS)
+RIB_T, RIB_NECK = 1.2, 0.8                  # wall thickness / at the ceiling, where they break off
+RIB_FLANGE, RIB_FOOT_Y, RIB_CAP = 8.0, (11.4, 13.2, 20.0), 4.0   # flange width; foot start, flange back, foot end; cap
 RAIL_GAP, RAIL_H, RAIL_Y0 = 0.22, 1.2, 0.2  # rail under the window edge: one empty layer below it, height, front face
 BEZEL_T = 2.0                     # wall thickness in front of the display
 WIN_CHAMFER = 1.0
@@ -400,38 +404,58 @@ def power_dot_mount(b, g, side=1):
 
 
 def print_ribs(g):
-    """Break-off ribs in the display pocket (front coordinates, tilted). Thickness RIB_T. They are attached
-    only at the pocket top (first in the print), RIB_NECK thin; the step under the display rests on them with one
-    empty layer in between (RAIL_GAP) and the frame is not touched, so no stubs stay in the pocket.
+    """Break-off ribs behind the display window (front coordinates, tilted). They are attached only to the chamber
+    ceiling, behind the carrier, where stubs neither show nor disturb. Towards the display pocket, the step under the
+    display and the window edge there is always one empty layer (RAIL_GAP), so no stubs stay there.
     They carry a rail under the whole lower window edge: because of the tilt the edge starts as a single strand
     and grows by 0.75 mm per layer, which sags between single support points. The rail follows the edge (with its
     chamfer) one empty layer away, so it does not stick; pointed 45° arches carry it from rib to rib."""
     pb, pt = DISP_Z - POCKET_H / 2, DISP_Z + POCKET_H / 2
-    y0, y1 = BEZEL_T, BEZEL_T + POCKET_T - 0.2
+    y0, y1 = BEZEL_T + 0.6, BEZEL_T + POCKET_T - 0.2
+    yw = BEZEL_T + POCKET_T + 0.4                      # clear of the chamber wall above the pocket
+    foot0, back, foot1 = RIB_FOOT_Y
+    ceil = lambda y: (CH_TOP + y * math.sin(math.radians(g["tilt"]))) / g["co"]
     zw = WIN_Z - WIN_H / 2
     zt = zw + RAIL_GAP                                 # side of the rail that faces the edge
     yb = y0 + 0.8                                      # the rail overlaps the ribs behind the frame
-    pitch = RIB_SPAN / (RIB_N - 1)
     x_min, x_max = WIN_X - WIN_W / 2 + 0.4, WIN_X + WIN_W / 2 - 0.4
-    reach = pitch / 2 + 0.5                            # neighbouring arches overlap in the middle
-    r = None
-    arches = box(x_min, x_max, RAIL_Y0, yb, zt - WIN_CHAMFER, zt + RAIL_H)
-    for i in range(RIB_N):
-        x = DISP_X - RIB_SPAN / 2 + i * pitch
-        body = box(x - RIB_T / 2, x + RIB_T / 2, y0 + 0.6, y1, pb + RAIL_GAP, pt - 0.6)
-        neck = box(x - RIB_NECK / 2, x + RIB_NECK / 2, y0 + 0.6, y1, pt - 0.61, pt + 0.01)
-        rib = body.union(neck)
+    reach = max(b - a for a, b in zip(RIB_XS, RIB_XS[1:])) / 2 + 0.5   # neighbouring arches overlap in the middle
+    pbg, z_back = pb + RAIL_GAP, pb + 7.0
+    # towards the pocket the web grows out of the foot at 45° (in the print), so nothing starts as a loose island there
+    drop = (yw - y0) * math.tan(math.radians(45 + g["tilt"]))
+    web = [(y0, pt - RAIL_GAP - drop), (yw, pt - RAIL_GAP), (yw, ceil(yw) - RAIL_GAP), (foot0, ceil(foot0) - RAIL_GAP),
+           (foot0, ceil(foot0) + 0.05), (foot1, ceil(foot1) + 0.05), (back, 55.0), (back, z_back), (y1, pbg), (y0, pbg)]
+    r = arches = None
+    for x in RIB_XS:
+        parts = []
+        for t in (RIB_T, RIB_NECK):
+            w = cq.Workplane("YZ").workplane(offset=x - t / 2).polyline(web).close().extrude(t)
+            f = (cq.Workplane("YZ").workplane(offset=x - RIB_FLANGE / 2)
+                 .polyline([(back - t, z_back), (back, z_back), (back, ceil(back) + 0.05), (back - t, ceil(back - t) + 0.05)])
+                 .close().extrude(RIB_FLANGE))
+            parts.append(tilt_front(w.union(f), g))
+        z_neck = CH_TOP - 0.8
+        rib = parts[0].intersect(box(-300, 300, -100, 100, -10, z_neck)).union(
+            parts[1].intersect(box(-300, 300, -100, 100, z_neck - 0.01, CH_TOP + 1)))
+        # cap under the step: shortens the bridge from rib to rib
+        hw = RIB_T / 2
+        cap = (cq.Workplane("XZ").workplane(offset=-y0)
+               .polyline([(x - hw - RIB_CAP, pbg), (x + hw + RIB_CAP, pbg), (x + hw, pbg + RIB_CAP), (x - hw, pbg + RIB_CAP)])
+               .close().extrude(-(y1 - y0)))
+        rib = rib.union(tilt_front(cap, g))
         r = rib if r is None else r.union(rib)
-        z1, z2, hw = zt + RAIL_H - 0.01, zt + RAIL_H + reach, RIB_T / 2
-        arches = arches.union(cq.Workplane("XZ").workplane(offset=-RAIL_Y0)
-                              .polyline([(x - hw - reach, z1), (x + hw + reach, z1), (x + hw, z2), (x + hw, z2 + 8),
-                                         (x - hw, z2 + 8), (x - hw, z2)]).close().extrude(-(yb - RAIL_Y0)))
+        z1, z2 = zt + RAIL_H - 0.01, zt + RAIL_H + reach
+        arch = (cq.Workplane("XZ").workplane(offset=-RAIL_Y0)
+                .polyline([(x - hw - reach, z1), (x + hw + reach, z1), (x + hw, z2), (x + hw, z2 + 8),
+                           (x - hw, z2 + 8), (x - hw, z2)]).close().extrude(-(yb - RAIL_Y0)))
+        arches = arch if arches is None else arches.union(arch)
+    arches = arches.union(box(x_min, x_max, RAIL_Y0, yb, zt - WIN_CHAMFER, zt + RAIL_H))
     # Side view: follows chamfer and edge, and grows forward out of the ribs steeply enough to print without support
     zn = zt + RAIL_H + reach
     side = (cq.Workplane("YZ").workplane(offset=x_min)
             .polyline([(RAIL_Y0, zt - (WIN_CHAMFER - RAIL_Y0)), (WIN_CHAMFER, zt), (yb, zt),
                        (yb, zn + 2 * (yb - RAIL_Y0)), (RAIL_Y0, zn)]).close().extrude(x_max - x_min))
-    return tilt_front(r.union(arches.intersect(side)), g)
+    return r.union(tilt_front(arches.intersect(side), g))
 
 
 def make_ledge():
@@ -644,8 +668,8 @@ if __name__ == "__main__":
     # display sticks out at the cut. Fits next to the complete carrier on one bed.
     test_p = body_p.intersect(box(TEST_X0, W, -200, 200, -200, 200))
     cq.exporters.export(test_p, f"{out}/test_base_print.stl", tolerance=0.05, angularTolerance=0.1)
-    # Small test print of the lower window edge (right end, three ribs) on a thin plate
-    rim = body.union(print_ribs(g_)).intersect(box(TEST_X0, W, -5, 30, 5, 42)).union(box(TEST_X0, W / 2 - 1, 6, 30, 41.2, 42))
+    # Test print of the ribs and the lower window edge at FULL height (right end, three ribs, front part only)
+    rim = body.union(print_ribs(g_)).intersect(box(50, W, -5, 46, 8, H + 1))
     cq.exporters.export(rim.rotate((0, 0, 0), (1, 0, 0), 180), f"{out}/test_rim_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(body_p, f"{out}/base_print.stl", tolerance=0.05, angularTolerance=0.1)
     cq.exporters.export(plate_p, f"{out}/bottom_plate_print.stl", tolerance=0.05, angularTolerance=0.1)
