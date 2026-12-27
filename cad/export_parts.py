@@ -87,7 +87,7 @@ print("Installation parts, feet, edge cap exported as 3MF")
 # Test print microphone: corner of the base with the rails (same orientation as in the base) + both holders
 from export_3mf import BASE_SETTINGS
 write("out/print_test_mic.3mf", row([("Test back wall", load("test_mic_print"), BASE_SETTINGS)] + _holders))
-write("out/print_test_rim.3mf", row([("Test window edge", load("test_rim_print"), BASE_SETTINGS), ("Test outlet slots", load("test_vent_print"), BASE_SETTINGS)]))
+write("out/print_test_rim.3mf", row([("Test window edge", load("test_rim_print"), BASE_SETTINGS)]))
 write("out/print_mic_holders.3mf", row(_holders))
 
 # All parts except the base and the microphone holders (print_mic_holders.3mf, no room left) on one plate (wood PLA): bottom plate in front (behind the exclusion zone), behind it
