@@ -400,8 +400,9 @@ def power_dot_mount(b, g, side=1):
 
 
 def print_ribs(g):
-    """Break-off ribs in the display pocket (front coordinates, tilted). Thickness RIB_T, only RIB_NECK thin at
-    every attachment point (step below, pocket top, frame in front), so that they break off cleanly.
+    """Break-off ribs in the display pocket (front coordinates, tilted). Thickness RIB_T. They are attached
+    only at the pocket top (first in the print), RIB_NECK thin; the step under the display rests on them with one
+    empty layer in between (RAIL_GAP) and the frame is not touched, so no stubs stay in the pocket.
     They carry a rail under the whole lower window edge: because of the tilt the edge starts as a single strand
     and grows by 0.75 mm per layer, which sags between single support points. The rail follows the edge (with its
     chamfer) one empty layer away, so it does not stick; pointed 45° arches carry it from rib to rib."""
@@ -417,8 +418,8 @@ def print_ribs(g):
     arches = box(x_min, x_max, RAIL_Y0, yb, zt - WIN_CHAMFER, zt + RAIL_H)
     for i in range(RIB_N):
         x = DISP_X - RIB_SPAN / 2 + i * pitch
-        body = box(x - RIB_T / 2, x + RIB_T / 2, y0 + 0.6, y1, pb + 0.6, pt - 0.6)
-        neck = box(x - RIB_NECK / 2, x + RIB_NECK / 2, y0 - 0.01, y1, pb - 0.01, pt + 0.01)
+        body = box(x - RIB_T / 2, x + RIB_T / 2, y0 + 0.6, y1, pb + RAIL_GAP, pt - 0.6)
+        neck = box(x - RIB_NECK / 2, x + RIB_NECK / 2, y0 + 0.6, y1, pt - 0.61, pt + 0.01)
         rib = body.union(neck)
         r = rib if r is None else r.union(rib)
         z1, z2, hw = zt + RAIL_H - 0.01, zt + RAIL_H + reach, RIB_T / 2
