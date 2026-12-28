@@ -104,25 +104,41 @@ def at_y(parts, y0):
     return max(m.bounds[1][1] for _, m, _ in parts)
 
 
-_plate = load("bottom_plate_print")
-_rows = [[("Bottom plate", place(_plate, BED / 2, 0), PLATE_SETTINGS)],
-         row([("Edge cap", load("edge_cap_250mm"), CAP)]),
-         row([("Carrier", load("carrier_print"), CLAMP)]),
-         row([("Ledge", load("ledge"), CLAMP)]),
-         row([(f"Pin {i + 1}", load("pin"), SMALL) for i in range(4)]
-             + [("Dot power", load("dot", dot_flange_down), SMALL),
-                ("Dot mic", load("dot", dot_flange_down), SMALL)]
-             + [(f"Foot {i + 1}", load("foot"), FOOT_PLA) for i in range(4)], gap=12)]
-_y = EXCLUDE_Y + 0.5
-_all_rows = []
-for r in _rows:
-    _y = at_y(r, _y) + 4.0
-    _all_rows += r
-for name, m, _ in _all_rows:
-    lo, hi = m.bounds
-    assert lo[0] >= 0 and hi[0] <= BED and lo[1] >= 0 and hi[1] <= BED, f"{name} does not fit on the bed"
-write("out/print_all_parts.3mf", _all_rows)
-print("All parts except the base:", np.round(trimesh.util.concatenate([m for _, m, _ in _all_rows]).bounds, 1).tolist())
+def plate_rows(rows, path):
+    """Rows behind each other on one plate, starting behind the exclusion zone."""
+    y, out = EXCLUDE_Y + 0.5, []
+    for r in rows:
+        y = at_y(r, y) + 4.0
+        out += r
+    for name, m, _ in out:
+        lo, hi = m.bounds
+        assert lo[0] >= 0 and hi[0] <= BED and lo[1] >= 0 and hi[1] <= BED, f"{name} does not fit on the bed"
+    write(path, out)
+    print(path, np.round(trimesh.util.concatenate([m for _, m, _ in out]).bounds, 1).tolist())
+
+
+def bottom_plate_row():
+    return [("Bottom plate", place(load("bottom_plate_print"), BED / 2, 0), PLATE_SETTINGS)]
+
+
+def small_row():
+    return row([(f"Pin {i + 1}", load("pin"), SMALL) for i in range(4)]
+               + [("Dot power", load("dot", dot_flange_down), SMALL),
+                  ("Dot mic", load("dot", dot_flange_down), SMALL)]
+               + [(f"Foot {i + 1}", load("foot"), FOOT_PLA) for i in range(4)], gap=12)
+
+
+plate_rows([bottom_plate_row(),
+            row([("Edge cap", load("edge_cap_250mm"), CAP)]),
+            row([("Carrier", load("carrier_print"), CLAMP)]),
+            row([("Ledge", load("ledge"), CLAMP)]),
+            small_row()], "out/print_all_parts.3mf")
+# The same without the carrier, for those who printed it first; this leaves room for both microphone holders
+plate_rows([bottom_plate_row(),
+            row([("Edge cap", load("edge_cap_250mm"), CAP)]),
+            row([("Ledge", load("ledge"), CLAMP)]),
+            small_row(),
+            row(_holders, gap=12)], "out/print_remaining_parts.3mf")
 
 # Test print for V3: right part of the base + complete carrier (display fit, hooks, screws, boards, fan)
 from export_3mf import BASE_SETTINGS
