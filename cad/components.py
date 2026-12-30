@@ -53,7 +53,7 @@ def mic_parts(kind):
                 "sound card plug": (0xb8bcc2, box(b - 2, b + 12.9, y - 0.6, y + 3.9, z - 6.05, z + 6.05)),
                 "OTG cable": (0x151515, box(b + 10, x0 + S.SC_RUN, y - 4.1, y + 6.9, z - 8.5, z + 8.5))}
     y, x, z = bi - S.I2S_PAD, S.MIC_X, S.MIC_Z[0]
-    pins = lambda s: box(x + s * 3.8 - 1.3, x + s * 3.8 + 1.3, y - S.I2S_PCB - 17, y - S.I2S_PCB, z - 3.9, z + 3.9)
+    pins = lambda s: box(x - 3.9, x + 3.9, y - S.I2S_PCB - 17, y - S.I2S_PCB, z + s * S.I2S_ROW - 1.3, z + s * S.I2S_ROW + 1.3)
     return {"I2S microphone": (0x5b3fa0, S.cyl_y(S.I2S_D / 2, x, z, y - S.I2S_PCB, y)), "jumper sockets": (0x151515, pins(-1).union(pins(1)))}
 
 

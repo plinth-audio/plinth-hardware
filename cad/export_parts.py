@@ -89,6 +89,7 @@ from export_3mf import BASE_SETTINGS
 write("out/print_test_mic.3mf", row([("Test back wall", load("test_mic_print"), BASE_SETTINGS)] + _holders))
 write("out/print_test_rim.3mf", row([("Test window supports", load("test_rim_print"), BASE_SETTINGS)]))
 write("out/print_mic_holders.3mf", row(_holders))
+write("out/print_mic_holder_i2s.3mf", row(_holders[1:]))
 
 # All parts except the base and the microphone holders (print_mic_holders.3mf, no room left) on one plate (wood PLA): bottom plate in front (behind the exclusion zone), behind it
 # edge cap, carrier, ledge, pins, dots and feet (here in PLA, solid; TPU feet: print_feet.3mf).

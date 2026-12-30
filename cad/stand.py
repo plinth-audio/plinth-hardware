@@ -109,8 +109,12 @@ MH_X0, MH_X1, MH_Z0, MH_Z1 = -105.0, -63.0, 5.4, 44.3   # holder plate; the bott
 MH_T, MH_LIP, MH_LIP_T = 2.4, 1.5, 1.8     # plate thickness, rail lip (overlap, thickness)
 MIC_TEST = (-130.0, -52.0, 93.5, 130.0, -1.0, 56.0)     # test print: this corner of the base (x, y, z)
 MH_CLEAR = (0.4, 0.1)                      # play behind the lip at the bottom / top: pushed in, it presses on the wall
-# Round INMP441 board (listings say 14-15 mm, NOT measured): V-shaped rest below, two M2.5 screw heads hold the edge
-I2S_D, I2S_PCB, I2S_PAD, I2S_SCREW = 14.5, 1.6, 5.0, 8.9
+# Round INMP441 board (13.7 and the pin rows 7.85 apart, both taken from a photo; thickness assumed): V-shaped rest below,
+# two M2.5 screw heads hold the edge. The pin rows lie above and below the sound hole, so the two notches in the edge
+# are at the top and bottom, not under the screws. The printed side with the sound hole faces the wall, the pins
+# point into the chamber; the solder joints get two pits.
+I2S_D, I2S_PCB, I2S_PAD, I2S_SCREW = 13.8, 1.6, 5.0, 8.5
+I2S_ROW, I2S_PIT = 3.92, (4.6, 1.5, 2.0)     # pin row to the sound hole; pit: half length, half width, depth
 CABLE_R = 3.0                              # radius of edges that cables run over
 MIC_FROM_END, MIC_FROM_EDGE = 6.2, 2.7     # MEMS microphones: distance from the board end / from the long edge
 MIC_HOLE = 2.0                             # hole on the outside
@@ -341,7 +345,10 @@ def make_mic_holder(kind, tilt=TILT):
                 [(MIC_X, z - r), (MIC_X + sx * 5.6, z - r + 5.6), (MIC_X + sx * 5.6, z - 12), (MIC_X, z - 12)]).close().extrude(-1.5)
             h = h.union(v)
             h = h.cut(cyl_y(BOARD_PILOT / 2, MIC_X + sx * I2S_SCREW, z, yp - 1, bi - 0.4))
-        h = h.cut(cyl_y(1.5, MIC_X, z, yp - 1, bi + 1)).cut(cyl_y(2.5, MIC_X, z, yp - 1, yp + 1.0))
+        h = h.cut(cyl_y(1.5, MIC_X, z, yp - 1, bi + 1))
+        for sz in (-1, 1):
+            zr = z + sz * I2S_ROW
+            h = h.cut(box(MIC_X - I2S_PIT[0], MIC_X + I2S_PIT[0], yp - 2, yp + I2S_PIT[2], zr - I2S_PIT[1], zr + I2S_PIT[1]))
     return h
 
 
