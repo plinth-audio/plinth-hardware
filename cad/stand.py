@@ -492,6 +492,11 @@ def make_foot():
     return f
 
 
+def foot_mounted(x, y):
+    """Foot in its installed position: disc under the bottom plate, peg up in its hole."""
+    return make_foot().translate((x, y, -FOOT_H))
+
+
 def foot_xy(tilt=TILT):
     g = tilt_geom(tilt)
     # The discs reach beyond the bottom plate under the edge of the base (bottoms in one plane):
@@ -693,7 +698,7 @@ if __name__ == "__main__":
     cq.exporters.export(make_edge_cap(), f"{out}/edge_cap_250mm.stl", tolerance=0.02, angularTolerance=0.1)
     asm.add(ledge.translate((0, g_["ledge_y"], H)), name="Ledge", color=cq.Color(0.72, 0.55, 0.36))
     for i, (x, y) in enumerate(foot_xy(tilt)):
-        asm.add(make_foot().rotate((0, 0, 0), (1, 0, 0), 180).translate((x, y, 0)), name=f"Fuss_{i + 1}", color=cq.Color(0.15, 0.15, 0.15))
+        asm.add(foot_mounted(x, y), name=f"Foot_{i + 1}", color=cq.Color(0.15, 0.15, 0.15))
     # microphone holders (print: wall side down) and a small test print: the corner of the base with the rails
     for kind in ("usb", "i2s"):
         cq.exporters.export(make_mic_holder(kind, tilt).rotate((0, 0, 0), (1, 0, 0), -90), f"{out}/mic_holder_{kind}_print.stl", tolerance=0.02, angularTolerance=0.1)

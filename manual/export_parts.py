@@ -23,7 +23,7 @@ put("ledge", S.make_ledge().translate((0, g["ledge_y"], S.H)), "body")
 for i, x in enumerate(S.LEDGE_PINS):
     put(f"pin{i}", S.make_pin().translate((x, g["ledge_y"], S.H - S.PIN_IN_BODY)), "body")
 for i, (x, y) in enumerate(S.foot_xy(TILT)):
-    put(f"foot{i}", S.make_foot().translate((x, y, -S.FOOT_H)), "dark")   # disc under the plate, peg in its hole
+    put(f"foot{i}", S.foot_mounted(x, y), "dark")
 put("ribs", S.print_ribs(g), "dark")
 put("acrylic", S.make_acrylic(TILT), "glass", "buy")
 ay = g["acr_y"] + S.ACR_CLEAR / 2 + S.ACR_T / 2

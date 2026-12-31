@@ -48,7 +48,7 @@ outside = {"Ledge": S.make_ledge().translate((0, g["ledge_y"], S.H))}
 for x in S.LEDGE_PINS:
     outside[f"Pin {x:.0f}"] = S.make_pin().translate((x, g["ledge_y"], S.H - S.PIN_IN_BODY))
 for x, y in S.foot_xy(TILT):
-    outside[f"Foot {x:.0f}/{y:.0f}"] = S.make_foot().rotate((0, 0, 0), (1, 0, 0), 180).translate((x, y, 0))
+    outside[f"Foot {x:.0f}/{y:.0f}"] = S.foot_mounted(x, y)
 report("Built-in parts, ledge, feet against the housing", [(n, m, vol(s, h)) for n, s in {**fixed, **outside}.items() for m, h in housing.items()])
 
 drv = {k: s for k, (_, s) in driver_parts().items()}
