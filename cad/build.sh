@@ -8,4 +8,5 @@ python3 export_mesh.py
 python3 export_3mf.py
 python3 export_parts.py
 python3 check.py
+python3 light_cube.py
 echo "Done. Print files are in cad/out/."

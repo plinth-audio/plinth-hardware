@@ -15,6 +15,7 @@ Built with **CadQuery** (Python).
 | `cad/check.py` | Collision check of `components.py` (plus acrylic, ledge, pins, feet) against base and bottom plate |
 | `cad/export_mesh.py`, `export_3mf.py`, `export_parts.py` | STL and ready-to-print 3MF files (Bambu Studio projects) |
 | `cad/bambu_project_settings.config`, `make_bambu_project.py` | Printer/filament/process template embedded in every 3MF |
+| `cad/light_cube.py` | The light cube: geometry, print files and checks in one file, independent of the stand |
 | `cad/build.sh` | Runs everything above; output goes to `cad/out/` (not in git, attached to releases) |
 
 Coordinates: x across (−125 left … +125 right, seen from the front), y towards the back, z up, millimetres.
@@ -46,7 +47,7 @@ After **every** geometry change:
    `BambuStudio --slice 1 --export-3mf out/sliced.3mf out/print_base_and_plate.3mf`.
 
 ## Rules
-- Change dimensions only in `stand.py`, never by patching meshes.
+- Change dimensions only in `stand.py` (light cube: `light_cube.py`), never by patching meshes.
 - **Printability without slicer supports** is a design goal: overhangs ≤ 45°, chamfers instead of flat ceilings,
   bridges where needed. The base prints upside down on its top surface. Small holes print about 0.2–0.3 mm tighter.
 - For fits, prefer a small test print with several sizes in one 3MF over guessing.

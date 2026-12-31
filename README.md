@@ -17,6 +17,7 @@ reacts to the music in the room.
 | `cad/stand.py` | The parametric model (CadQuery, Python). **All dimensions live here.** |
 | `cad/build.sh` | Rebuilds everything: STEP, STL and ready-to-print 3MF files for Bambu Studio, plus collision checks. |
 | `cad/components.py`, `cad/check.py` | Simple models of the electronics inside and the collision check against them. |
+| `cad/light_cube.py` | The [light cube](https://plinth-audio.github.io/plinth/cubes/), a small lamp that glows with the music. Its software is in [plinth-cubes](https://github.com/plinth-audio/plinth-cubes). |
 
 The print files – attached to every [release](https://github.com/plinth-audio/plinth-hardware/releases/latest), or in `cad/out/` after building them yourself:
 
@@ -29,13 +30,14 @@ The print files – attached to every [release](https://github.com/plinth-audio/
 | `print_all_parts.3mf` | Everything except the base and the microphone holders on one plate |
 | `print_bottom_plate.3mf`, `print_carrier.3mf`, `print_mic_holders.3mf`, `print_mic_holder_i2s.3mf` | Single parts, if you need one again |
 | `plinth.step` | The assembled stand for other CAD programs |
+| `print_cube_light_base.3mf`, `print_cube_light_hood.3mf` | Light cube: base (dark) and hood (white) |
 
 **Version 3** holds all boards on one carrier behind the display, takes a USB sound card or a small INMP441 microphone at
 the back wall, and has ventilation slots, posts for full-size Raspberry Pis and a mount for a 60 mm fan (the last two are
 not tested in a finished stand yet). Version 2 stays available as
 [release v2.0.0](https://github.com/plinth-audio/plinth-hardware/releases/tag/v2.0.0).
 
-You do not need to run any code to print a stand. A GitHub Action builds all files from `cad/stand.py` whenever a
+You do not need to run any code to print a stand. A GitHub Action builds all files from `cad/stand.py` and `cad/light_cube.py` whenever a
 version tag (`v3.0.0` …) is pushed and attaches them to the release.
 
 ## Build the files yourself
@@ -52,7 +54,8 @@ The output lands in `cad/out/`.
 
 `manual/` turns the CAD model into IKEA-style assembly drawings (Blender line art, arrows and parts boxes added
 with Pillow), wiring diagrams and dimension drawings (`manual/drawings.py`). `manual/make.sh ../plinth/docs/build/assembly` rebuilds all images after a CAD
-change; the steps are defined in `manual/steps.py`. Needs Blender, the CAD venv and Python 3 with Pillow.
+change; the steps are defined in `manual/steps.py`. `manual/cube.sh ../plinth/docs/cubes/assembly` does the same for the light
+cube, `manual/cube_photo.py` renders its title picture. Needs Blender, the CAD venv and Python 3 with Pillow.
 
 ## License
 

@@ -1,4 +1,4 @@
-"""Parts overview from the thumbnails. python3 overview.py RENDER_DIR OUT.png"""
+"""Parts overview from the thumbnails. python3 overview.py RENDER_DIR OUT.png [cube]"""
 import os, sys
 from font import font
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -10,6 +10,9 @@ bought = [("display", "1× display"), ("driver", "1× driver board"), ("pi", "1�
           ("ky", "2× KY-004"), ("usb", "1× USB-C socket"), ("acrylic", "1× acrylic 5 mm"),
           ("m25", "12× M2.5"), ("m3", "4× M3")]
 cell, cols = 330, 5
+if sys.argv[3:] == ["cube"]:
+    printed, bought = [("base", "1× base"), ("hood", "1× hood")], [("board", "1× ESP32-S3-Matrix"), ("cable", "1× USB-C cable")]
+    cols = 2
 f, fh = font(28), font(44)
 rows = lambda n: (n + cols - 1) // cols
 H = 120 + rows(len(printed)) * (cell + 50) + 120 + rows(len(bought)) * (cell + 50)
