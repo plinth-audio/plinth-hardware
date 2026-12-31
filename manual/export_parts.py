@@ -5,7 +5,7 @@ import numpy as np, trimesh
 OUT = sys.argv[1]
 sys.argv = ["x"]
 import stand as S
-from components import items, TILT, g
+from components import items, TILT, g, pi_parts, driver_parts, mic_parts, CAR_BACK
 
 def save(name, solid):
     p = os.path.join(OUT, name + ".stl")
@@ -28,43 +28,52 @@ put("ribs", S.print_ribs(g), "dark")
 put("acrylic", S.make_acrylic(TILT), "glass", "buy")
 ay = g["acr_y"] + S.ACR_CLEAR / 2 + S.ACR_T / 2
 put("cap", S.make_edge_cap().translate((0, ay, S.ACR_TOP - (S.CAP_DEPTH - 1.5))), "body")
-# inner parts from components.py (same order as there)
-names = ["display", "display_flex", "clamp_bottom", "clamp_top",
-         "dot_r", "dot_r_flange", "ky_r", "ky_r_jumper", "dot_l", "dot_l_flange", "ky_l", "ky_l_jumper",
-         "usb_socket", "usb_socket_body", "sound", "sound_mics", "sound_usb", "otg",
-         "pi", "pi_header", "pi_sockets", "driver", "driver_ports", "driver_ffc"]
-assert len(names) == len(items), (len(names), len(items))
-merge = {"dot_r_flange": "dot_r", "dot_l_flange": "dot_l", "ky_r_jumper": "ky_r", "ky_l_jumper": "ky_l",
-         "usb_socket_body": "usb_socket", "sound_mics": "sound", "sound_usb": "sound",
-         "pi_header": "pi", "pi_sockets": "pi", "driver_ports": "driver", "driver_ffc": "driver", "display_flex": "display"}
+put("carrier", S.tilt_front(S.make_carrier(), g), "body")
+put("holder", S.make_mic_holder("usb"), "body")
+put("holder_i2s", S.make_mic_holder("i2s"), "body")
+
+# parts to buy, from components.py: the fixed ones (group "s", same order as there) …
+names = ["display", "display",
+         "dot_r", "dot_r", "ky_r", "ky_r", "dot_l", "dot_l", "ky_l", "ky_l",
+         "usb_socket", "usb_socket", "sound", "sound", "sound", "otg"]
+fixed = [s for grp, _, s in items if grp == "s"]
+assert len(names) == len(fixed), (len(names), len(fixed))
 solids = {}
-for n, (grp, color, s) in zip(names, items):
-    k = merge.get(n, n)
+def merge(k, s):
     solids[k] = s if k not in solids else solids[k].union(s)
-kind = {"clamp_bottom": "print", "clamp_top": "print", "dot_r": "print", "dot_l": "print"}
+for k, s in zip(names, fixed):
+    merge(k, s)
+for _, s in mic_parts("i2s").values():
+    merge("mic_i2s", s)
+# … and the boards on the carrier (a Zero; the model on the carrier in components.py is a full-size Pi)
+zero, drv = pi_parts("zero"), driver_parts()
+for k in ("board", "header", "SD card", "sockets"):
+    merge("pi", zero[k][1])
+for k in ("driver board", "ribbon cable socket", "driver sockets"):
+    merge("driver", drv[k][1])
 for k, s in solids.items():
-    put(k, s, "body" if kind.get(k) == "print" else "part", kind.get(k, "buy"))
+    printed = k.startswith("dot")
+    put(k, s, "body" if printed else "part", "print" if printed else "buy")
 
 # screws: (kind, head position, axis pointing into the material)
 def rot(p):   # like tilt_front: rotate by -tilt about x
     a = math.radians(-TILT); x, y, z = p
     return [x, y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)]
 screws = []
-y9 = S.BEZEL_T + S.POCKET_T
-for which, zs in zip(("clamp_bottom", "clamp_top"), S.clamp_screw_z()):
-    for x in S.CLAMP_SCREW_X:
-        screws.append({"group": which, "size": "M2.5", "len": 8, "pos": rot((S.DISP_X + x, y9 + 2.8, zs)), "dir": rot((0, -1, 0))})
+def front_screw(group, length, x, y, z):       # pointing at the front wall
+    screws.append({"group": group, "size": "M2.5", "len": length, "pos": rot((x, y, z)), "dir": rot((0, -1, 0))})
+for x in S.CAR_SCREW_X:
+    front_screw("carrier_in", 8, x, CAR_BACK, S.CAR_SCREW_Z)
+for x, z in S.zero_posts():
+    front_screw("pi", 8, x, CAR_BACK + S.PI_ZERO_POST + 1.4, z)
+for x, z in S.drv_posts():
+    front_screw("driver", 8, x, CAR_BACK + S.DRV_POST + 1.6, z)
+for sx in (-1, 1):
+    screws.append({"group": "mic_i2s", "size": "M2.5", "len": 6, "pos": [S.MIC_X + sx * S.I2S_SCREW, g["back_in"] - S.I2S_PAD - S.I2S_PCB, S.MIC_Z[0]], "dir": [0, 1, 0]})
 px = S.CH_W / 2 - S.PILLAR_R + 1
 for sx in (-1, 1):
     for y in g["pillar_y"]:
         screws.append({"group": "plate", "size": "M3", "len": 12, "pos": [sx * px, y, 0.5], "dir": [0, 0, 1]})
-zp = S.PLATE_T + S.STANDOFF_H
-for dx in (-29, 29):
-    for dy in (-11.5, 11.5):
-        screws.append({"group": "pi", "size": "M2", "len": 6, "pos": [S.ZERO_X + dx, g["zero_y"] + dy, zp + 1.4], "dir": [0, 0, -1]})
-for dx in (-S.DRV_HOLE_DX / 2, S.DRV_HOLE_DX / 2):
-    for dy in (-S.DRV_HOLE_DY / 2, S.DRV_HOLE_DY / 2):
-        screws.append({"group": "driver", "size": "M2.5", "len": 6, "pos": [S.DRV_X + dx, S.DRV_Y + dy, zp + 1.6], "dir": [0, 0, -1]})
 yf = g["d"] - S.USB_WALL
 for sx in (-1, 1):
     screws.append({"group": "usb_socket", "size": "M2", "len": 6, "pos": [sx * S.USB_HOLE_X, yf - S.USBF_T, S.USB_Z], "dir": [0, 1, 0]})

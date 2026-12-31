@@ -1,5 +1,5 @@
 # Builds all print files from cad/stand.py and attaches them to a GitHub release.
-# Start it by pushing a tag:  git tag v2.0.0 && git push origin v2.0.0
+# Start it by pushing a tag:  git tag v3.0.0 && git push origin v3.0.0
 name: Release
 
 on:
@@ -34,6 +34,7 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME}"
           mkdir dist
+          rm -f cad/out/print_test_*.3mf cad/out/test_*.stl cad/out/print_remaining_parts.3mf   # for development only
           cp cad/out/*.3mf cad/out/*.stl cad/out/*.step dist/
           (cd cad/out && zip -q -r "../../dist/plinth-hardware-${tag}.zip" . -i '*.3mf' '*.stl' '*.step')
           (cd dist && sha256sum * > SHA256SUMS)
@@ -49,7 +50,7 @@ jobs:
           Ready-to-print files for the plinth enclosure, built from \`cad/stand.py\` at this tag.
 
           **Start here:** \`print_base_and_plate.3mf\` (base and bottom plate), \`print_installation_parts.3mf\`
-          (clamps, ledge, pins, dots), \`print_edge_cap.3mf\` and \`print_feet.3mf\` (TPU grips best).
+          (carrier, microphone holders, ledge, pins, dots), \`print_edge_cap.3mf\` and \`print_feet.3mf\` (TPU grips best).
           Open them in Bambu Studio with *Open as project* to keep the print settings.
           \`plinth-hardware-${tag}.zip\` contains every file, including STL parts and the STEP model.
 

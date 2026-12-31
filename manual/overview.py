@@ -4,11 +4,11 @@ from font import font
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 R, OUT = sys.argv[1:3]
 INK = (20, 20, 20)
-printed = [("base", "1× base"), ("plate", "1× bottom plate"), ("clamp", "2× display clamp"), ("ledge", "1× ledge"),
+printed = [("base", "1× base"), ("plate", "1× bottom plate"), ("carrier", "1× carrier"), ("holder", "1× mic holder"), ("ledge", "1× ledge"),
            ("pin", "3× pin"), ("dot", "2× button dot"), ("foot", "4× foot"), ("cap", "1× edge cap")]
-bought = [("display", "1× display"), ("driver", "1× driver board"), ("pi", "1× Pi Zero 2 W"), ("sound", "1× sound card"),
+bought = [("display", "1× display"), ("driver", "1× driver board"), ("pi", "1× Pi Zero 2 W"), ("sound", "1× sound card"), ("mic_i2s", "or 1× INMP441"),
           ("ky", "2× KY-004"), ("usb", "1× USB-C socket"), ("acrylic", "1× acrylic 5 mm"),
-          ("m25", "10× M2.5"), ("m2", "4× M2"), ("m3", "4× M3")]
+          ("m25", "12× M2.5"), ("m3", "4× M3")]
 cell, cols = 330, 5
 f, fh = font(28), font(44)
 rows = lambda n: (n + cols - 1) // cols

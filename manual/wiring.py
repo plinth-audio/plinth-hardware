@@ -1,5 +1,6 @@
-"""Wiring diagram in the same style as the assembly steps (step 8). python3 wiring.py OUT.png"""
-import sys
+"""Wiring diagrams in the same style as the assembly steps (step 8). python3 wiring.py OUT_DIR
+→ wiring.png (everything, with the USB sound card), wiring_i2s.png (pin header with an INMP441 microphone)"""
+import os, sys
 from font import font
 from PIL import Image, ImageDraw, ImageFont
 INK, GREY = (20, 20, 20), (225, 225, 225)
@@ -59,4 +60,35 @@ def button(y, title, s_pin, g_pin):
 button(760, "Right button (power)", "5 (GPIO 3)", 6)
 button(960, "Left button (mic)", "11 (GPIO 17)", 9)
 d.text((1390, 1150), "female–female jumper wires", font=f(22), fill=INK)
-im.convert("L").quantize(16).save(sys.argv[1], optimize=True)
+im.convert("L").quantize(16).save(os.path.join(sys.argv[1], "wiring.png"), optimize=True)
+
+# second sheet: the whole pin header with an I2S microphone, the Pi turned so that the SD card is at the top
+MIC = {1: "VDD", 12: "SCK", 14: "GND", 20: "L/R", 35: "WS", 38: "SD"}
+BUTTON = {5: "right button  S", 6: "right button  –", 9: "left button  –", 11: "left button  S"}
+W, p, x0, y0 = 1500, 56, 700, 250
+im = Image.new("RGB", (W, y0 + 20 * p + 110), "white"); d = ImageDraw.Draw(im)
+d.rounded_rectangle([430, 130, 860, y0 + 20 * p + 50], radius=26, outline=INK, width=5)
+d.rectangle([530, 90, 700, 150], outline=INK, width=5, fill=GREY); d.text((615, 120), "SD card", font=f(28), fill=INK, anchor="mm")
+d.text((60, 40), "8", font=f(110), fill=INK)
+d.text((455, y0 + 9 * p), "Raspberry Pi,\nseen from the side\nwith the pins", font=f(24), fill=INK)
+for n in range(1, 41):
+    row, right = (n - 1) // 2, n % 2 == 0
+    x, y = x0 + (p if right else 0), y0 + row * p
+    used = n in MIC or n in BUTTON
+    d.rectangle([x, y, x + 44, y + 44], outline=INK, width=3, fill=INK if used else "white")
+    d.text((x + 22, y + 22), str(n), font=f(22), fill="white" if used else INK, anchor="mm")
+    if n in (2, 4):
+        d.text((900, y + 22), "5 V, leave free" if n == 2 else "5 V", font=f(26), fill=INK, anchor="lm")
+    if not used:
+        continue
+    text, big = (MIC[n], True) if n in MIC else (BUTTON[n], False)
+    # an even pin leaves to the right; an odd one to the left, across the board
+    xa, xb = (x + 44, 900) if right else (x, 400)
+    d.line([(xa, y + 22), (xb, y + 22)], fill=INK, width=6 if big else 3)
+    if big:
+        bx = xb if right else xb - 150
+        d.rounded_rectangle([bx, y + 1, bx + 150, y + 45], radius=10, outline=INK, width=4, fill=GREY)
+        d.text((bx + 75, y + 23), text, font=f(28), fill=INK, anchor="mm")
+    else:
+        d.text((xb + (10 if right else -10), y + 22), text, font=f(24), fill=INK, anchor="lm" if right else "rm")
+im.convert("L").quantize(16).save(os.path.join(sys.argv[1], "wiring_i2s.png"), optimize=True)

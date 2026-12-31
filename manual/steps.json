@@ -48,9 +48,42 @@
   "zoom": 1.1
  },
  {
-  "id": "thumb_clamp",
+  "id": "thumb_carrier",
   "show": [
-   "clamp_bottom"
+   "carrier"
+  ],
+  "view": [
+   20,
+   50
+  ],
+  "res": [
+   900,
+   900
+  ],
+  "line": 3.2,
+  "zoom": 1.1,
+  "flip_x": 90
+ },
+ {
+  "id": "thumb_holder",
+  "show": [
+   "holder"
+  ],
+  "view": [
+   200,
+   25
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_sound",
+  "show": [
+   "sound"
   ],
   "view": [
    30,
@@ -64,14 +97,29 @@
   "zoom": 1.1
  },
  {
-  "id": "thumb_sound",
+  "id": "thumb_holder_i2s",
   "show": [
-   "sound",
-   "otg"
+   "holder_i2s"
+  ],
+  "view": [
+   20,
+   25
+  ],
+  "res": [
+   500,
+   500
+  ],
+  "line": 3.2,
+  "zoom": 1.1
+ },
+ {
+  "id": "thumb_mic_i2s",
+  "show": [
+   "mic_i2s"
   ],
   "view": [
    30,
-   40
+   30
   ],
   "res": [
    500,
@@ -110,7 +158,8 @@
    500
   ],
   "line": 3.2,
-  "zoom": 1.1
+  "zoom": 1.1,
+  "flip_x": 90
  },
  {
   "id": "thumb_driver",
@@ -126,7 +175,8 @@
    500
   ],
   "line": 3.2,
-  "zoom": 1.1
+  "zoom": 1.1,
+  "flip_x": 90
  },
  {
   "id": "thumb_foot",
@@ -242,24 +292,6 @@
   "zoom": 1.1
  },
  {
-  "id": "thumb_m2",
-  "show": [],
-  "view": [
-   0,
-   20
-  ],
-  "res": [
-   500,
-   500
-  ],
-  "line": 3.2,
-  "zoom": 1.1,
-  "screw_thumb": [
-   "M2",
-   6
-  ]
- },
- {
   "id": "thumb_m25",
   "show": [],
   "view": [
@@ -304,7 +336,7 @@
   ],
   "flip_x": 180,
   "view": [
-   200,
+   -20,
    55
   ],
   "move": {
@@ -401,7 +433,7 @@
   ]
  },
  {
-  "id": "display",
+  "id": "microphone",
   "number": 4,
   "show": [
    "base",
@@ -410,11 +442,139 @@
    "ky_r",
    "ky_l",
    "usb_socket",
-   "display"
+   "holder",
+   "sound",
+   "otg"
   ],
   "flip_x": 180,
   "view": [
    200,
+   55
+  ],
+  "screws": [
+   {
+    "group": "usb_socket"
+   }
+  ],
+  "move": {
+   "holder": [
+    0,
+    0,
+    -65
+   ],
+   "sound": [
+    75,
+    0,
+    -65
+   ],
+   "otg": [
+    75,
+    0,
+    -65
+   ]
+  },
+  "arrows": {
+   "holder": 1,
+   "sound": 1
+  },
+  "arrow_to": {
+   "sound": [
+    0,
+    0,
+    -65
+   ]
+  },
+  "parts": [
+   [
+    "thumb_holder",
+    "1\u00d7"
+   ],
+   [
+    "thumb_sound",
+    "1\u00d7"
+   ]
+  ]
+ },
+ {
+  "id": "microphone_i2s",
+  "number": 4,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "usb_socket",
+   "holder_i2s",
+   "mic_i2s"
+  ],
+  "flip_x": 180,
+  "view": [
+   200,
+   55
+  ],
+  "move": {
+   "holder_i2s": [
+    0,
+    0,
+    -65
+   ],
+   "mic_i2s": [
+    0,
+    -45,
+    -65
+   ]
+  },
+  "arrow_to": {
+   "mic_i2s": [
+    0,
+    0,
+    -65
+   ]
+  },
+  "screws": [
+   {
+    "group": "usb_socket"
+   },
+   {
+    "group": "mic_i2s",
+    "explode": 16
+   }
+  ],
+  "parts": [
+   [
+    "thumb_holder_i2s",
+    "1\u00d7"
+   ],
+   [
+    "thumb_mic_i2s",
+    "1\u00d7"
+   ],
+   [
+    "thumb_m25",
+    "2\u00d7 M2.5"
+   ]
+  ]
+ },
+ {
+  "id": "display",
+  "number": 5,
+  "turn": true,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "usb_socket",
+   "holder",
+   "sound",
+   "otg",
+   "display"
+  ],
+  "flip_x": 180,
+  "view": [
+   -20,
    55
   ],
   "screws": [
@@ -425,8 +585,8 @@
   "move": {
    "display": [
     0,
-    20,
-    -110
+    -20.086349552517664,
+    -98.14549689952194
    ]
   },
   "parts": [
@@ -437,149 +597,45 @@
   ]
  },
  {
-  "id": "clamps",
-  "number": 5,
-  "show": [
-   "base",
-   "dot_r",
-   "dot_l",
-   "ky_r",
-   "ky_l",
-   "usb_socket",
-   "display",
-   "clamp_bottom",
-   "clamp_top"
-  ],
-  "flip_x": 180,
-  "view": [
-   200,
-   55
-  ],
-  "move": {
-   "clamp_bottom": [
-    0,
-    28.97777478867205,
-    -7.764571353075622
-   ],
-   "clamp_top": [
-    0,
-    28.97777478867205,
-    -7.764571353075622
-   ]
-  },
-  "screws": [
-   {
-    "group": "usb_socket"
-   },
-   {
-    "group": "clamp_bottom",
-    "explode": 28
-   },
-   {
-    "group": "clamp_top",
-    "explode": 28
-   }
-  ],
-  "parts": [
-   [
-    "thumb_clamp",
-    "2\u00d7"
-   ],
-   [
-    "thumb_m25",
-    "6\u00d7 M2.5"
-   ]
-  ]
- },
- {
-  "id": "soundcard",
+  "id": "boards",
   "number": 6,
   "show": [
-   "base",
-   "dot_r",
-   "dot_l",
-   "ky_r",
-   "ky_l",
-   "usb_socket",
-   "display",
-   "clamp_bottom",
-   "clamp_top",
-   "sound",
-   "otg"
-  ],
-  "flip_x": 180,
-  "view": [
-   200,
-   55
-  ],
-  "move": {
-   "sound": [
-    45,
-    0,
-    -70
-   ],
-   "otg": [
-    45,
-    0,
-    -70
-   ]
-  },
-  "arrows": {
-   "sound": 1
-  },
-  "screws": [
-   {
-    "group": "clamp_bottom"
-   },
-   {
-    "group": "clamp_top"
-   },
-   {
-    "group": "usb_socket"
-   }
-  ],
-  "parts": [
-   [
-    "thumb_sound",
-    "1\u00d7"
-   ]
-  ]
- },
- {
-  "id": "boards",
-  "number": 7,
-  "show": [
-   "plate",
+   "carrier",
    "pi",
    "driver"
   ],
+  "flip_x": 90,
   "view": [
-   25,
+   20,
    50
   ],
   "move": {
    "pi": [
     0,
-    0,
-    35
+    30.909626441250186,
+    -8.282209443280664
    ],
    "driver": [
     0,
-    0,
-    35
+    30.909626441250186,
+    -8.282209443280664
    ]
   },
   "screws": [
    {
     "group": "pi",
-    "explode": 18
+    "explode": 16
    },
    {
     "group": "driver",
-    "explode": 18
+    "explode": 16
    }
   ],
   "parts": [
+   [
+    "thumb_carrier",
+    "1\u00d7"
+   ],
    [
     "thumb_pi",
     "1\u00d7"
@@ -589,9 +645,70 @@
     "1\u00d7"
    ],
    [
-    "thumb_m2",
-    "4\u00d7 M2"
+    "thumb_m25",
+    "8\u00d7 M2.5"
+   ]
+  ]
+ },
+ {
+  "id": "carrier",
+  "number": 7,
+  "show": [
+   "base",
+   "dot_r",
+   "dot_l",
+   "ky_r",
+   "ky_l",
+   "usb_socket",
+   "holder",
+   "sound",
+   "otg",
+   "display",
+   "carrier",
+   "pi",
+   "driver"
+  ],
+  "flip_x": 180,
+  "view": [
+   -20,
+   55
+  ],
+  "move": {
+   "carrier": [
+    0,
+    -24.58780928473947,
+    -91.7629534974615
    ],
+   "pi": [
+    0,
+    -24.58780928473947,
+    -91.7629534974615
+   ],
+   "driver": [
+    0,
+    -24.58780928473947,
+    -91.7629534974615
+   ]
+  },
+  "arrows": {
+   "carrier": 1
+  },
+  "screws": [
+   {
+    "group": "usb_socket"
+   },
+   {
+    "group": "pi"
+   },
+   {
+    "group": "driver"
+   },
+   {
+    "group": "carrier_in",
+    "explode": 30
+   }
+  ],
+  "parts": [
    [
     "thumb_m25",
     "4\u00d7 M2.5"
@@ -607,19 +724,19 @@
    "dot_l",
    "ky_r",
    "ky_l",
-   "display",
-   "clamp_bottom",
-   "clamp_top",
+   "usb_socket",
+   "holder",
    "sound",
    "otg",
-   "usb_socket",
-   "plate",
+   "display",
+   "carrier",
    "pi",
-   "driver"
+   "driver",
+   "plate"
   ],
   "flip_x": 180,
   "view": [
-   200,
+   -20,
    55
   ],
   "move": {
@@ -627,28 +744,9 @@
     0,
     0,
     -70
-   ],
-   "pi": [
-    0,
-    0,
-    -70
-   ],
-   "driver": [
-    0,
-    0,
-    -70
    ]
   },
-  "arrows": {
-   "plate": 1
-  },
   "screws": [
-   {
-    "group": "clamp_bottom"
-   },
-   {
-    "group": "clamp_top"
-   },
    {
     "group": "usb_socket"
    },
@@ -659,11 +757,18 @@
     "group": "driver"
    },
    {
+    "group": "carrier_in"
+   },
+   {
     "group": "plate",
     "explode": 30
    }
   ],
   "parts": [
+   [
+    "thumb_plate",
+    "1\u00d7"
+   ],
    [
     "thumb_m3",
     "4\u00d7 M3"
@@ -679,15 +784,15 @@
    "dot_l",
    "ky_r",
    "ky_l",
-   "display",
-   "clamp_bottom",
-   "clamp_top",
+   "usb_socket",
+   "holder",
    "sound",
    "otg",
-   "usb_socket",
-   "plate",
+   "display",
+   "carrier",
    "pi",
    "driver",
+   "plate",
    "foot0",
    "foot1",
    "foot2",
@@ -695,16 +800,10 @@
   ],
   "flip_x": 180,
   "view": [
-   200,
+   -20,
    55
   ],
   "screws": [
-   {
-    "group": "clamp_bottom"
-   },
-   {
-    "group": "clamp_top"
-   },
    {
     "group": "usb_socket"
    },
@@ -713,6 +812,9 @@
    },
    {
     "group": "driver"
+   },
+   {
+    "group": "carrier_in"
    },
    {
     "group": "plate"
@@ -756,15 +858,15 @@
    "dot_l",
    "ky_r",
    "ky_l",
-   "display",
-   "clamp_bottom",
-   "clamp_top",
+   "usb_socket",
+   "holder",
    "sound",
    "otg",
-   "usb_socket",
-   "plate",
+   "display",
+   "carrier",
    "pi",
    "driver",
+   "plate",
    "foot0",
    "foot1",
    "foot2",
@@ -781,10 +883,7 @@
   "turn": true,
   "screws": [
    {
-    "group": "clamp_bottom"
-   },
-   {
-    "group": "clamp_top"
+    "group": "carrier_in"
    },
    {
     "group": "pi"
@@ -841,15 +940,15 @@
    "dot_l",
    "ky_r",
    "ky_l",
-   "display",
-   "clamp_bottom",
-   "clamp_top",
+   "usb_socket",
+   "holder",
    "sound",
    "otg",
-   "usb_socket",
-   "plate",
+   "display",
+   "carrier",
    "pi",
    "driver",
+   "plate",
    "foot0",
    "foot1",
    "foot2",
@@ -897,15 +996,15 @@
    "dot_l",
    "ky_r",
    "ky_l",
-   "display",
-   "clamp_bottom",
-   "clamp_top",
+   "usb_socket",
+   "holder",
    "sound",
    "otg",
-   "usb_socket",
-   "plate",
+   "display",
+   "carrier",
    "pi",
    "driver",
+   "plate",
    "foot0",
    "foot1",
    "foot2",

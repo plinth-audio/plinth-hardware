@@ -27,6 +27,21 @@ def dashed(d, a, b, dash=12, gap=9, w=3):
         t2 = min(t + dash, L)
         d.line([(ax + ux * t, ay + uy * t), (ax + ux * t2, ay + uy * t2)], fill=INK, width=w); t = t2 + gap
 
+CELL = 190                                   # one part in the parts box
+
+def make_room(im, st):
+    """Cut the empty edge at the top and bottom, but leave the step number and the parts box free of the drawing."""
+    ink = im.convert("L").point(lambda v: 255 if v < 250 else 0)
+    _, top, _, bottom = ink.getbbox()
+    free = [(40, 40, 330 if st.get("turn") else 220, 180)] if "number" in st else []
+    if st.get("parts"):
+        free.append((im.width - len(st["parts"]) * CELL - 100, 30, im.width - 40, 45 + CELL + 85))
+    pad = 60 - top
+    while any(ink.crop((x0, y0 - pad, x1, y1 - pad)).getbbox() for x0, y0, x1, y1 in free):
+        pad += 5
+    out = Image.new("RGB", (im.width, bottom + pad + 60), "white"); out.paste(im, (0, pad))
+    return out
+
 for st in steps:
     p = os.path.join(OUT, st["id"] + ".png")
     if not os.path.exists(p) or st["id"].startswith("thumb_"): continue
@@ -36,6 +51,7 @@ for st in steps:
         dashed(d, a, b)
     for a, b in notes["arrows"]:
         arrow(d, *((b, a) if st.get("reverse") else (a, b)), shorten=(0.12, 0.12) if st.get("reverse") else (0.18, 0.12))
+    im = make_room(im, st); d = ImageDraw.Draw(im)
     if "number" in st:
         d.text((60, 40), str(st["number"]), font=font(110), fill=INK)
     if st.get("turn"):                       # "turn it over" symbol next to the number
@@ -46,7 +62,7 @@ for st in steps:
     # parts box: [[thumb id, count text], …]
     if st.get("parts"):
         thumbs = [(Image.open(os.path.join(OUT, t + ".png")).convert("RGB"), n) for t, n in st["parts"]]
-        cell = 190; f = font(38)
+        cell = CELL; f = font(38)
         bw = len(thumbs) * cell + 30; bx0 = im.width - bw - 50; by0 = 45
         d.rounded_rectangle([bx0, by0, bx0 + bw, by0 + cell + 60], radius=18, outline=INK, width=4, fill="white")
         for i, (t, n) in enumerate(thumbs):
@@ -54,10 +70,8 @@ for st in steps:
             bb = ImageOps.invert(t.convert("L")).getbbox()
             t = t.crop(bb) if bb else t.copy(); t.thumbnail((cell - 20, cell - 20))
             x = bx0 + 15 + i * cell + (cell - t.width) // 2
-            im.paste(t, (x, by0 + 12))
+            im.paste(t, (x, by0 + 12 + (cell - 20 - t.height) // 2))
             tw = d.textlength(n, font=f)
             d.text((bx0 + 15 + i * cell + (cell - tw) / 2, by0 + cell + 5), n, font=f, fill=INK)
-    for lab in notes.get("labels", []):
-        d.text(lab["at"], lab["text"], font=font(40), fill=INK)
     im.convert("L").quantize(16).save(os.path.join(FINAL, st["id"] + ".png"), optimize=True)
     print("ok", st["id"])
