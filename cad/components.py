@@ -88,14 +88,17 @@ def pi_parts(kind):
 
 
 def driver_parts():
-    """Display driver board: components towards the carrier, ribbon cable socket left, HDMI/USB-C right."""
+    """Display driver board as built: components away from the carrier, ribbon cable socket left, HDMI/USB-C right.
+    Local coordinates: from the ribbon cable side, up from the open bottom, away from the carrier (0 = underside).
+    Positions of the sockets and the length of the USB-C plug are taken from photos (about ± 1 mm)."""
     yb = CAR_BACK + S.DRV_POST
-    f = lambda a, b, c, d, e, h: tf(box(S.DRV_X - S.DRV_W / 2 + a, S.DRV_X - S.DRV_W / 2 + b, yb - h, yb - e,
+    f = lambda a, b, c, d, e, h: tf(box(S.DRV_X - S.DRV_W / 2 + a, S.DRV_X - S.DRV_W / 2 + b, yb + e, yb + h,
                                         S.DRV_Z - S.DRV_D / 2 + c, S.DRV_Z - S.DRV_D / 2 + d))
-    r = {"driver board": (PCB, f(0, 55, 0, 45.1, -1.6, 0)), "ribbon cable socket": (PLUG, f(0, 5, 8, 37, 0, 2.5)),
-         "driver sockets": (METAL, f(46, 56.5, 6.5, 16.5, 0, 3.2).union(f(46, 56.5, 24, 37, 0, 3.4)))}
-    r["HDMI adapter"] = (PLUG, f(56.5, 82, 21, 40, -0.5, 4.5))
-    r["USB-C plug"] = (PLUG, f(56.5, 100, 6, 16.5, -3, 6.5))
+    r = {"driver board": (PCB, f(0, 55, 0, 45.1, 0, 1.6)), "ribbon cable socket": (PLUG, f(0, 5.5, 14.6, 39.3, 1.6, 4.1)),
+         "driver sockets": (METAL, f(47.5, 55.6, 8, 17, 1.6, 4.8).union(f(47.5, 55.6, 28.2, 39.6, 1.6, 5.0))),
+         "driver chip": (PLUG, f(25.5, 35, 27.5, 37, 1.6, 2.8))}
+    r["HDMI adapter"] = (PLUG, f(55.6, 82, 24.4, 43.4, 1.1, 6.1))
+    r["USB-C plug"] = (PLUG, f(55.6, 86, 7.2, 17.8, -1.4, 8.1))
     return r
 
 

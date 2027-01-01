@@ -158,7 +158,7 @@ BOARD_PILOT = 2.2                            # M2.5 self-tapping for all boards
 # Raspberry Pi: SD card to the right wall, connectors down (towards the open bottom), components to the back.
 # Full-size boards (3B/3B+/4B/5: holes 58 x 49) and Zero boards (58 x 23) have their own posts. The Zero posts are
 # shorter: they end below a full-size board, whose SD card socket sits on the underside.
-PI_POST = 14.7                               # high enough for the driver board's USB-C plug to pass underneath
+PI_POST = 14.7                               # high enough for the cable at the driver board's USB-C plug to pass underneath
 PI_X_SD = 105.0                              # board edge on the SD card side
 PI_Z = 31.0                                  # connector edge of a full-size board
 PI_HOLE_X = (3.5, 61.5)                      # from the SD card edge
@@ -168,8 +168,8 @@ PI_ZERO_X_SD, PI_ZERO_Z = PI_X_SD + 1.5, PI_Z + 18.9   # leaves about 36 mm belo
 PI_ZERO_ROWS = (3.5, 26.5)                   # above PI_ZERO_Z
 
 # Display driver board HDMI-HSD088-V12 (measured 55 x 45.1, holes Ø 3, 3 mm from the edge: 49 x 39.1).
-# Components face the carrier, ribbon cable socket to the left, HDMI/USB-C to the right: the ribbon cable then
-# arrives without a twist. The hole pattern is symmetric, so every other orientation fits the same posts.
+# Built with the components facing away from the carrier, ribbon cable socket to the left, HDMI/USB-C to the right.
+# The hole pattern is symmetric, so every other orientation fits the same posts.
 DRV_W, DRV_D, DRV_POST = 55.0, 45.1, 8.0
 DRV_X, DRV_Z = -14.0 - DRV_W / 2, 28.0 + DRV_D / 2      # center
 DRV_HOLE_DX, DRV_HOLE_DY = DRV_W - 6, DRV_D - 6

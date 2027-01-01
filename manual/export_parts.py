@@ -49,7 +49,7 @@ for _, s in mic_parts("i2s").values():
 zero, drv = pi_parts("zero"), driver_parts()
 for k in ("board", "header", "SD card", "sockets"):
     merge("pi", zero[k][1])
-for k in ("driver board", "ribbon cable socket", "driver sockets"):
+for k in ("driver board", "ribbon cable socket", "driver sockets", "driver chip"):
     merge("driver", drv[k][1])
 for k, s in solids.items():
     printed = k.startswith("dot")
