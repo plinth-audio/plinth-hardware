@@ -13,6 +13,7 @@ python3 "$HERE/steps.py" "$WORK/parts/parts.json"
 "$BLENDER" -b --factory-startup -P "$HERE/render.py" -- "$WORK/parts" "$HERE/steps.json" "$WORK/render" > "$WORK/blender.log" 2>&1
 python3 "$HERE/compose.py" "$WORK/render" "$HERE/steps.json" "$OUT"
 python3 "$HERE/wiring.py" "$OUT"
+python3 "$HERE/solder.py" "$OUT"
 python3 "$HERE/overview.py" "$WORK/render" "$OUT/parts.png"
 python3 "$HERE/drawings.py" spec "$WORK/parts/parts.json" "$WORK/drawings.json"
 "$BLENDER" -b --factory-startup -P "$HERE/render.py" -- "$WORK/parts" "$WORK/drawings.json" "$WORK/render" >> "$WORK/blender.log" 2>&1
